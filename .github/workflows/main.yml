@@ -45,14 +45,38 @@ jobs:
                   package_end = len(source) - 1
               source = source[:package_end + 1] + "\n" + import_line + "\n" + source[package_end + 1:]
           source_path.write_text(source)
+          changes = {target: source.encode("utf-8")}
+          setter_names = [
+              ("setPerf(", "updatePerf("),
+              ("setFreeform(", "updateFreeform("),
+              ("setClock24(", "updateClock24("),
+              ("setVyomBrowser(", "updateVyomBrowser("),
+              ("setHaptics(", "updateHaptics("),
+              ("setSounds(", "updateSounds("),
+              ("setDockSize(", "updateDockSize("),
+              ("setWallpaperIndex(", "updateWallpaperIndex("),
+              ("setWallpaperUri(", "updateWallpaperUri("),
+          ]
+          renamed = 0
+          for kotlin_path in pathlib.Path("Vyom/app/src/main/java").rglob("*.kt"):
+              kotlin_source = kotlin_path.read_text()
+              updated_source = kotlin_source
+              for old_name, new_name in setter_names:
+                  updated_source = updated_source.replace(old_name, new_name)
+              if updated_source != kotlin_source:
+                  kotlin_path.write_text(updated_source)
+                  changes[kotlin_path.as_posix()] = updated_source.encode("utf-8")
+                  renamed += 1
+          print(f"Updated setter names in {renamed} Kotlin source file(s).")
           with zipfile.ZipFile(zip_path, "r") as original:
               entries = [(info, original.read(info.filename) if not info.is_dir() else b"") for info in original.infolist()]
           found = False
           out = io.BytesIO()
           with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as rebuilt:
               for info, data in entries:
+                  if info.filename in changes:
+                      data = changes[info.filename]
                   if info.filename == target:
-                      data = source.encode("utf-8")
                       found = True
                   rebuilt.writestr(info, data)
           if not found:
