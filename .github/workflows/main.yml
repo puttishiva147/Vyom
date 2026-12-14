@@ -115,6 +115,14 @@ jobs:
         working-directory: Vyom
         run: gradle assembleDebug --no-daemon --stacktrace
 
+      - name: Upload verified debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Vyom-debug-apk
+          path: Vyom/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Publish APK
         uses: softprops/action-gh-release@v2
         with:
