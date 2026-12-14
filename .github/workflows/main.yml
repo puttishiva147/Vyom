@@ -19,10 +19,48 @@ jobs:
           unzip -q Vyom-final.zip
           ls Vyom
 
-      - name: Diagnose Vyom source compile issue
+      - name: Fix secondary pointer button API and persist source bundle
         run: |
-          grep -R -n "isSecondaryPressed" Vyom/app/src/main/java || true
-          sed -n '120,150p' Vyom/app/src/main/java/com/shiva/vyom/ui/Components.kt
+          python3 - <<'PY'
+          import base64, io, pathlib, re, zipfile
+          bundle_path = pathlib.Path("vyom-bundle.txt")
+          zip_path = pathlib.Path("Vyom-final.zip")
+          target = "Vyom/app/src/main/java/com/shiva/vyom/ui/Components.kt"
+          source_path = pathlib.Path(target)
+          source = source_path.read_text()
+          old = "e.buttons.isSecondaryPressed"
+          new = "e.buttons.isPressed(1)"
+          if old not in source:
+              raise SystemExit("Expected secondary-button expression was not found.")
+          source = source.replace(old, new)
+          import_line = "import androidx.compose.ui.input.pointer.isPressed"
+          if import_line not in source:
+              match = re.search(r"^package [^\\n]+\\n", source, re.MULTILINE)
+              if not match:
+                  raise SystemExit("Kotlin package declaration not found.")
+              source = source[:match.end()] + "\\n" + import_line + "\\n" + source[match.end():]
+          source_path.write_text(source)
+          with zipfile.ZipFile(zip_path, "r") as original:
+              entries = [(info, original.read(info.filename) if not info.is_dir() else b"") for info in original.infolist()]
+          found = False
+          out = io.BytesIO()
+          with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as rebuilt:
+              for info, data in entries:
+                  if info.filename == target:
+                      data = source.encode("utf-8")
+                      found = True
+                  rebuilt.writestr(info, data)
+          if not found:
+              raise SystemExit("Components.kt was not found in the original Vyom bundle.")
+          bundle_path.write_text(base64.b64encode(out.getvalue()).decode("ascii") + "\\n")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vyom-bundle.txt
+          if ! git diff --cached --quiet; then
+            git commit -m "Fix secondary pointer button API in Vyom"
+            git push origin HEAD:main
+          fi
 
       - uses: actions/setup-java@v4
         with:
