@@ -38,10 +38,10 @@ jobs:
               package_start = source.find("package ")
               if package_start < 0:
                   raise SystemExit("Kotlin package declaration not found.")
-              package_end = source.find("\\n", package_start)
+              package_end = source.find("\n", package_start)
               if package_end < 0:
                   package_end = len(source) - 1
-              source = source[:package_end + 1] + "\\n" + import_line + "\\n" + source[package_end + 1:]
+              source = source[:package_end + 1] + "\n" + import_line + "\n" + source[package_end + 1:]
           source_path.write_text(source)
           with zipfile.ZipFile(zip_path, "r") as original:
               entries = [(info, original.read(info.filename) if not info.is_dir() else b"") for info in original.infolist()]
@@ -55,7 +55,7 @@ jobs:
                   rebuilt.writestr(info, data)
           if not found:
               raise SystemExit("Components.kt was not found in the original Vyom bundle.")
-          bundle_path.write_text(base64.b64encode(out.getvalue()).decode("ascii") + "\\n")
+          bundle_path.write_text(base64.b64encode(out.getvalue()).decode("ascii") + "\n")
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
