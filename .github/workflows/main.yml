@@ -19,6 +19,11 @@ jobs:
           unzip -q Vyom-final.zip
           ls Vyom
 
+      - name: Diagnose Vyom source compile issue
+        run: |
+          grep -R -n "isSecondaryPressed" Vyom/app/src/main/java || true
+          sed -n '120,150p' Vyom/app/src/main/java/com/shiva/vyom/ui/Components.kt
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
