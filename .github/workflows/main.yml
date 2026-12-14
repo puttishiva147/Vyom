@@ -34,6 +34,7 @@ jobs:
               raise SystemExit("Expected secondary-button expression was not found.")
           source = source.replace(old, new)
           import_line = "import androidx.compose.ui.input.pointer.isPressed"
+          source = source.replace(r"\n" + import_line + r"\n", "\n" + import_line + "\n")
           if import_line not in source:
               package_start = source.find("package ")
               if package_start < 0:
