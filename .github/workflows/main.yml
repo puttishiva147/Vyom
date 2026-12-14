@@ -30,9 +30,10 @@ jobs:
           source = source_path.read_text()
           old = "e.buttons.isSecondaryPressed"
           new = "e.buttons.isPressed(1)"
-          if old not in source:
+          if old in source:
+              source = source.replace(old, new)
+          elif new not in source:
               raise SystemExit("Expected secondary-button expression was not found.")
-          source = source.replace(old, new)
           import_line = "import androidx.compose.ui.input.pointer.isPressed"
           source = source.replace(r"\n" + import_line + r"\n", "\n" + import_line + "\n")
           if import_line not in source:
@@ -65,6 +66,13 @@ jobs:
             git commit -m "Fix secondary pointer button API in Vyom"
             git push origin HEAD:main
           fi
+
+      - name: Diagnose Vyom DesktopState declarations and call sites
+        run: |
+          sed -n '1,65p' Vyom/app/src/main/java/com/shiva/vyom/DesktopState.kt
+          sed -n '185,215p' Vyom/app/src/main/java/com/shiva/vyom/DesktopState.kt
+          grep -R -nE 'setPerf|setFreeform|setClock24|setVyomBrowser|setHaptics|setSounds|setDockSize|setWallpaperIndex|setWallpaperUri' Vyom/app/src/main/java || true
+          grep -nE 'versionName|versionCode' Vyom/app/build.gradle.kts || true
 
       - uses: actions/setup-java@v4
         with:
