@@ -35,10 +35,13 @@ jobs:
           source = source.replace(old, new)
           import_line = "import androidx.compose.ui.input.pointer.isPressed"
           if import_line not in source:
-              match = re.search(r"^package [^\\n]+\\n", source, re.MULTILINE)
-              if not match:
+              package_start = source.find("package ")
+              if package_start < 0:
                   raise SystemExit("Kotlin package declaration not found.")
-              source = source[:match.end()] + "\\n" + import_line + "\\n" + source[match.end():]
+              package_end = source.find("\\n", package_start)
+              if package_end < 0:
+                  package_end = len(source) - 1
+              source = source[:package_end + 1] + "\\n" + import_line + "\\n" + source[package_end + 1:]
           source_path.write_text(source)
           with zipfile.ZipFile(zip_path, "r") as original:
               entries = [(info, original.read(info.filename) if not info.is_dir() else b"") for info in original.infolist()]
