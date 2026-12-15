@@ -63,7 +63,7 @@ Do not treat a successful CI build as proof that all workspace features work on 
 This project is part of the Shiva Technologies Group (STG) product portfolio. The Vyom product identity and project-specific technical scope remain distinct.
 
 <div align="center">
-  <img src="https://raw.githubusercontent.com/puttishiva147/AppKart/main/assets/stg-wordmark.svg" alt="Shiva Technologies Group (STG) official wordmark" width="240" />
+  <img src="STG-logo.svg" alt="Shiva Technologies Group (STG) official wordmark" width="240" />
   <p><strong>Developed &amp; Maintained by Shiva Technologies Group (STG)</strong></p>
   <p>This project is part of the STG product portfolio. Its product identity, technical scope, licence, and third-party attributions remain as documented above.</p>
 </div>
