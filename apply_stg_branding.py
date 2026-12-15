@@ -49,6 +49,7 @@ o = overlays.read_text()
 if "R.drawable.stg_primary_monogram" not in o:
     o = o.replace("import androidx.compose.foundation.ExperimentalFoundationApi\n", "import androidx.compose.foundation.ExperimentalFoundationApi\nimport androidx.compose.foundation.Image\n")
     o = o.replace("import androidx.compose.ui.platform.LocalContext\n", "import androidx.compose.ui.platform.LocalContext\nimport androidx.compose.ui.res.painterResource\n")
+    o = o.replace("import androidx.compose.foundation.layout.padding\\n", "import androidx.compose.foundation.layout.padding\\nimport androidx.compose.foundation.layout.size\\n")
     anchor = """                Button(onClick = { state.settingsOpen = false }, modifier = Modifier.fillMaxWidth()) { Text("Done") }
 """
     insert = anchor + """                Row(
