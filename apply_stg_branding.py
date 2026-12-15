@@ -25,22 +25,64 @@ vector = """<?xml version="1.0" encoding="utf-8"?>
 drawable.parent.mkdir(parents=True, exist_ok=True)
 drawable.write_text(vector)
 
+brand = root / "app/src/main/java/com/shiva/vyom/ui/StgBrand.kt"
+brand.write_text("""package com.shiva.vyom.ui
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
+
+/** Exact STG monogram paths and colours from the uploaded SVG. */
+@Composable
+fun StgMonogram(modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        drawRect(Color(0xFF090909))
+        val sf = minOf(size.width / 400f, size.height / 240f)
+        val left = (size.width - 400f * sf) / 2f
+        val top = (size.height - 240f * sf) / 2f
+        translate(left, top) {
+            scale(sf, sf, pivot = Offset.Zero) {
+                translate(68f, 60f) {
+                    val a = Path().apply {
+                        moveTo(20f,100f); lineTo(70f,100f); lineTo(70f,60f)
+                        lineTo(20f,60f); lineTo(20f,20f); lineTo(170f,20f)
+                    }
+                    val b = Path().apply {
+                        moveTo(251f,20f); lineTo(191f,20f); lineTo(191f,100f)
+                        lineTo(251f,100f); lineTo(251f,60f); lineTo(221f,60f)
+                    }
+                    val c = Path().apply { moveTo(120f,35f); lineTo(120f,107f) }
+                    val pen = Stroke(14f, cap = StrokeCap.Butt, join = StrokeJoin.Miter)
+                    drawPath(a, Color(0xFFC5C5C5), style = pen)
+                    drawPath(b, Color(0xFFC5C5C5), style = pen)
+                    drawPath(c, Color(0xFFC9A96E), style = pen)
+                }
+            }
+        }
+    }
+}
+""")
+
 s = splash.read_text()
 if "import com.shiva.vyom.R" not in s:
-    s = s.replace("package com.shiva.vyom.ui" + chr(10), "package com.shiva.vyom.ui" + chr(10) + chr(10) + "import com.shiva.vyom.R" + chr(10))
+    s = s.replace("import com.shiva.vyom.R" + chr(10), "")
 if "R.drawable.stg_primary_monogram" not in s:
-    s = s.replace("import androidx.compose.foundation.Canvas\n", "import androidx.compose.foundation.Canvas\nimport androidx.compose.foundation.Image\n")
-    s = s.replace("import androidx.compose.ui.graphics.graphicsLayer\n", "import androidx.compose.ui.graphics.graphicsLayer\nimport androidx.compose.ui.res.painterResource\n")
+    s = s.replace("import androidx.compose.foundation.Canvas\n", "import androidx.compose.foundation.Canvas\n")
+    s = s.replace("import androidx.compose.ui.graphics.graphicsLayer\n", "import androidx.compose.ui.graphics.graphicsLayer\n")
     anchor = """                modifier = Modifier.graphicsLayer { alpha = tag.value }
             )
 """
     insert = anchor + """            Spacer(Modifier.height(10.dp))
             Text("by", color = Vx.Dim, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
-            Image(
-                painter = painterResource(R.drawable.stg_primary_monogram),
-                contentDescription = "Shiva Technologies Group",
-                modifier = Modifier.size(112.dp, 67.dp)
-            )
+            StgMonogram(Modifier.size(112.dp, 67.dp))
 """
     if anchor not in s:
         raise SystemExit("Splash tagline anchor not found")
@@ -49,7 +91,7 @@ if "R.drawable.stg_primary_monogram" not in s:
 
 o = overlays.read_text()
 if "import com.shiva.vyom.R" not in o:
-    o = o.replace("package com.shiva.vyom.ui" + chr(10), "package com.shiva.vyom.ui" + chr(10) + chr(10) + "import com.shiva.vyom.R" + chr(10))
+    o = o.replace("import com.shiva.vyom.R" + chr(10), "")
 if "import androidx.compose.foundation.layout.size" not in o:
     o = o.replace("import androidx.compose.foundation.layout.padding" + chr(10), "import androidx.compose.foundation.layout.padding" + chr(10) + "import androidx.compose.foundation.layout.size" + chr(10))
 if "R.drawable.stg_primary_monogram" not in o:
@@ -64,11 +106,7 @@ if "R.drawable.stg_primary_monogram" not in o:
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text("by", color = Vx.Dim, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
-                    Image(
-                        painter = painterResource(R.drawable.stg_primary_monogram),
-                        contentDescription = "Shiva Technologies Group",
-                        modifier = Modifier.padding(start = 8.dp).size(76.dp, 46.dp)
-                    )
+                    StgMonogram(Modifier.padding(start = 8.dp).size(76.dp, 46.dp))
                 }
 """
     if anchor not in o:
@@ -84,6 +122,7 @@ changes = {
     "Vyom/app/src/main/java/com/shiva/vyom/ui/Splash.kt": splash.read_bytes(),
     "Vyom/app/src/main/java/com/shiva/vyom/ui/Overlays.kt": overlays.read_bytes(),
     "Vyom/app/src/main/res/drawable/stg_primary_monogram.xml": drawable.read_bytes(),
+    "Vyom/app/src/main/java/com/shiva/vyom/ui/StgBrand.kt": brand.read_bytes(),
 }
 out = io.BytesIO()
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as dst:
