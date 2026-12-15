@@ -19,6 +19,13 @@ jobs:
           unzip -q Vyom-final.zip
           ls Vyom
 
+      - name: Upload unpacked source for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: Vyom-source-review
+          path: Vyom/
+          retention-days: 7
+
       - name: Fix secondary pointer button API and persist source bundle
         run: |
           python3 - <<'PY'
@@ -88,7 +95,7 @@ jobs:
           git add vyom-bundle.txt
           if ! git diff --cached --quiet; then
             git commit -m "Fix secondary pointer button API in Vyom"
-            git push origin HEAD:main
+            git push origin HEAD:${GITHUB_REF_NAME}
           fi
 
       - name: Diagnose Vyom DesktopState declarations and call sites
