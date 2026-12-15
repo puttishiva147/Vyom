@@ -26,6 +26,7 @@ drawable.parent.mkdir(parents=True, exist_ok=True)
 drawable.write_text(vector)
 
 s = splash.read_text()
+s = s.replace("package com.shiva.vyom.ui\\n", "package com.shiva.vyom.ui\\n\\nimport com.shiva.vyom.R\\n")
 if "R.drawable.stg_primary_monogram" not in s:
     s = s.replace("import androidx.compose.foundation.Canvas\n", "import androidx.compose.foundation.Canvas\nimport androidx.compose.foundation.Image\n")
     s = s.replace("import androidx.compose.ui.graphics.graphicsLayer\n", "import androidx.compose.ui.graphics.graphicsLayer\nimport androidx.compose.ui.res.painterResource\n")
@@ -46,6 +47,9 @@ if "R.drawable.stg_primary_monogram" not in s:
     splash.write_text(s)
 
 o = overlays.read_text()
+o = o.replace("package com.shiva.vyom.ui\\n", "package com.shiva.vyom.ui\\n\\nimport com.shiva.vyom.R\\n")
+if "import androidx.compose.foundation.layout.size" not in o:
+    o = o.replace("import androidx.compose.foundation.layout.padding\\n", "import androidx.compose.foundation.layout.padding\\nimport androidx.compose.foundation.layout.size\\n")
 if "R.drawable.stg_primary_monogram" not in o:
     o = o.replace("import androidx.compose.foundation.ExperimentalFoundationApi\n", "import androidx.compose.foundation.ExperimentalFoundationApi\nimport androidx.compose.foundation.Image\n")
     o = o.replace("import androidx.compose.ui.platform.LocalContext\n", "import androidx.compose.ui.platform.LocalContext\nimport androidx.compose.ui.res.painterResource\n")
