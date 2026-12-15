@@ -5,9 +5,9 @@ root = Path("Vyom")
 def patch(rel, old, new):
     p = root / rel
     s = p.read_text()
+    if new in s:
+        return
     if old not in s:
-        if new in s:
-            return
         raise SystemExit("Patch context missing: " + rel + " :: " + old[:80])
     p.write_text(s.replace(old, new, 1))
 
