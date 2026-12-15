@@ -1,9 +1,5 @@
 # Vyom
 
-<p align="center">
-  <a href="https://shiva-technologies-group.vercel.app/"><img src="https://img.shields.io/badge/Explore%20STG-Official%20Website-C9A96E?style=for-the-badge&labelColor=111111" alt="Explore Shiva Technologies Group" /></a>
-</p>
-
 **Vyom is an Android desktop-style workspace project built with Kotlin and Jetpack Compose.** The repository packages the Android project source in an encoded bundle and uses GitHub Actions to unpack, build, and publish a debug APK.
 
 The project is intended to bring a configurable desktop-like experience to Android. The current source/workflow references workspace settings for performance, freeform-window behavior, a 24-hour clock, browser selection, haptics, sounds, dock sizing, and wallpaper selection. Availability and behavior of these controls should be verified on the target device; this README does not claim that every desktop or window-management capability is supported by every Android device.
@@ -67,9 +63,8 @@ Do not treat a successful CI build as proof that all workspace features work on 
 This project is part of the Shiva Technologies Group (STG) product portfolio. The Vyom product identity and project-specific technical scope remain distinct.
 
 <div align="center">
-  <img src="STG-logo.svg" alt="Shiva Technologies Group (STG) official wordmark" width="240" />
-  <p><strong>Developed &amp; Maintained by Shiva Technologies Group (STG)</strong></p>
-  <p>This project is part of the STG product portfolio. Its product identity, technical scope, licence, and third-party attributions remain as documented above.</p>
+  <a href="https://shiva-technologies-group.vercel.app/"><img src="STG-logo.svg" alt="Shiva Technologies Group" width="140" /></a>
+  <p><sub>Developed by Shiva Technologies Group (STG)</sub></p>
 </div>
 
 
