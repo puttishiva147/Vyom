@@ -1,5 +1,9 @@
 # Vyom
 
+<p align="center">
+  <a href="https://shiva-technologies-group.vercel.app/"><img src="https://img.shields.io/badge/Explore%20STG-Official%20Website-C9A96E?style=for-the-badge&labelColor=111111" alt="Explore Shiva Technologies Group" /></a>
+</p>
+
 **Vyom is an Android desktop-style workspace project built with Kotlin and Jetpack Compose.** The repository packages the Android project source in an encoded bundle and uses GitHub Actions to unpack, build, and publish a debug APK.
 
 The project is intended to bring a configurable desktop-like experience to Android. The current source/workflow references workspace settings for performance, freeform-window behavior, a 24-hour clock, browser selection, haptics, sounds, dock sizing, and wallpaper selection. Availability and behavior of these controls should be verified on the target device; this README does not claim that every desktop or window-management capability is supported by every Android device.
