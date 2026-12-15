@@ -1,12 +1,66 @@
 # Vyom
 
-## Creator & Founder
+**Vyom is an Android desktop-style workspace project built with Kotlin and Jetpack Compose.** The repository packages the Android project source in an encoded bundle and uses GitHub Actions to unpack, build, and publish a debug APK.
 
-**Putti Shiva Mallaya — Founder of EZflexz.**
+The project is intended to bring a configurable desktop-like experience to Android. The current source/workflow references workspace settings for performance, freeform-window behavior, a 24-hour clock, browser selection, haptics, sounds, dock sizing, and wallpaper selection. Availability and behavior of these controls should be verified on the target device; this README does not claim that every desktop or window-management capability is supported by every Android device.
 
-EZflexz is the founder's public-facing technology and creative brand. EZflexz Studios represents its creative and production work. SHIVA TECHNOLOGIES GROUP (STG) is the broader corporate identity and organizational umbrella. This project remains documented according to its own product identity and scope.
+## Project details
+
+| Field | Value |
+|---|---|
+| Project | Vyom |
+| Platform | Android |
+| Language / UI | Kotlin / Jetpack Compose |
+| Android SDK used by CI | API 35 |
+| Java | 17 |
+| Gradle | 8.7 |
+| Source package path | `com.shiva.vyom` |
+| Default branch | `main` |
+| Repository | [puttishiva147/Vyom](https://github.com/puttishiva147/Vyom) |
+
+## Current project areas
+
+- Desktop-style Android interface and reusable UI components.
+- Central desktop state for user-configurable workspace preferences.
+- Settings references for performance and freeform behavior.
+- Clock format, browser preference, haptics, and sound preferences.
+- Dock sizing and wallpaper selection.
+- GitHub Actions workflow for building and publishing a debug APK.
+
+These are source-level project areas, not a guarantee of device-wide desktop mode, unrestricted freeform windows, or OEM-independent behavior. Android version, device capabilities, and system restrictions may affect the experience.
+
+## Build and download
+
+The repository includes a GitHub Actions workflow named **Build Vyom APK**.
+
+1. Open the repository's **Actions** tab.
+2. Select **Build Vyom APK**.
+3. Choose **Run workflow**, or push a commit to `main`.
+4. Open the completed run and download the `Vyom-debug-apk` artifact.
+
+The workflow uses Java 17, Android SDK 35, and Gradle 8.7. It unpacks the project bundle before running `gradle assembleDebug`. The resulting APK is a debug build, not a separately configured production signing release.
+
+## Source layout
+
+The Android project is unpacked into the `Vyom/` directory during CI. The source bundle is stored in the repository as `vyom-bundle.txt`; the workflow decodes and extracts it before building. The workflow also applies its documented source compatibility adjustment before packaging the build.
+
+## Development and verification
+
+Use Android Studio with a compatible Android SDK and JDK 17 to inspect and build the unpacked Android project. Verify the generated APK on the intended Android device, especially any feature that depends on window-management support, background behavior, or OEM-specific capabilities.
+
+Do not treat a successful CI build as proof that all workspace features work on every device. Report device model, Android version, reproduction steps, and build/run details when filing an issue.
+
+## Ownership and credits
+
+- **Project creator:** Putti Shiva Mallaya
+- **GitHub:** [@puttishiva147](https://github.com/puttishiva147)
+- **Repository:** [puttishiva147/Vyom](https://github.com/puttishiva147/Vyom)
 
 ---
+
+## Shiva Technologies Group (STG)
+
+This project is part of the Shiva Technologies Group (STG) product portfolio. The Vyom product identity and project-specific technical scope remain distinct.
 
 <div align="center">
   <img src="https://raw.githubusercontent.com/puttishiva147/AppKart/main/assets/stg-wordmark.svg" alt="Shiva Technologies Group (STG) official wordmark" width="360" />
