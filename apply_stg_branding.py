@@ -39,18 +39,19 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.nativeCanvas
 
-/** Exact STG monogram paths and colours from the uploaded SVG. */
+/** STG artwork traced from the supplied official SVG: exact path geometry and palette. */
 @Composable
 fun StgMonogram(modifier: Modifier = Modifier) {
     Canvas(modifier) {
         drawRect(Color(0xFF090909))
-        val sf = minOf(size.width / 400f, size.height / 240f)
-        val left = (size.width - 400f * sf) / 2f
-        val top = (size.height - 240f * sf) / 2f
+        val sf = minOf(size.width / 800f, size.height / 360f)
+        val left = (size.width - 800f * sf) / 2f
+        val top = (size.height - 360f * sf) / 2f
         translate(left, top) {
             scale(sf, sf, pivot = Offset.Zero) {
-                translate(68f, 60f) {
+                translate(188.8f, 50f) {
                     val a = Path().apply {
                         moveTo(20f,100f); lineTo(70f,100f); lineTo(70f,60f)
                         lineTo(20f,60f); lineTo(20f,20f); lineTo(170f,20f)
@@ -65,6 +66,13 @@ fun StgMonogram(modifier: Modifier = Modifier) {
                     drawPath(b, Color(0xFFC5C5C5), style = pen)
                     drawPath(c, Color(0xFFC9A96E), style = pen)
                 }
+                val label = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                    color = android.graphics.Color.WHITE
+                    textSize = 26f
+                    typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+                    textAlign = android.graphics.Paint.Align.LEFT
+                }
+                drawContext.canvas.nativeCanvas.drawText("SHIVA TECHNOLOGIES GROUP", 80f, 300f, label)
             }
         }
     }
@@ -73,7 +81,9 @@ fun StgMonogram(modifier: Modifier = Modifier) {
 
 s = splash.read_text()
 if "import com.shiva.vyom.R" not in s:
-    s = s.replace("import com.shiva.vyom.R" + chr(10), "")
+    s = s.replace("package com.shiva.vyom.ui" + chr(10), "package com.shiva.vyom.ui" + chr(10) + chr(10) + "import com.shiva.vyom.R" + chr(10), 1)
+if "import androidx.compose.foundation.layout.size" not in s:
+    s = s.replace("import androidx.compose.foundation.layout.padding" + chr(10), "import androidx.compose.foundation.layout.padding" + chr(10) + "import androidx.compose.foundation.layout.size" + chr(10), 1)
 if "R.drawable.stg_primary_monogram" not in s:
     s = s.replace("import androidx.compose.foundation.Canvas\n", "import androidx.compose.foundation.Canvas\n")
     s = s.replace("import androidx.compose.ui.graphics.graphicsLayer\n", "import androidx.compose.ui.graphics.graphicsLayer\n")
@@ -96,7 +106,7 @@ splash.write_text(s)
 
 o = overlays.read_text()
 if "import com.shiva.vyom.R" not in o:
-    o = o.replace("import com.shiva.vyom.R" + chr(10), "")
+    o = o.replace("package com.shiva.vyom.ui" + chr(10), "package com.shiva.vyom.ui" + chr(10) + chr(10) + "import com.shiva.vyom.R" + chr(10), 1)
 if "import androidx.compose.foundation.layout.size" not in o:
     o = o.replace("import androidx.compose.foundation.layout.padding" + chr(10), "import androidx.compose.foundation.layout.padding" + chr(10) + "import androidx.compose.foundation.layout.size" + chr(10))
 if "R.drawable.stg_primary_monogram" not in o:
