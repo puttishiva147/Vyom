@@ -87,7 +87,12 @@ if "R.drawable.stg_primary_monogram" not in s:
     if anchor not in s:
         raise SystemExit("Splash tagline anchor not found")
     s = s.replace(anchor, insert, 1)
-    splash.write_text(s)
+    s = s.replace("""            Image(
+                painter = painterResource(R.drawable.stg_primary_monogram),
+                contentDescription = "Shiva Technologies Group",
+                modifier = Modifier.size(112.dp, 67.dp)
+            )""", """            StgMonogram(Modifier.size(112.dp, 67.dp))""")
+splash.write_text(s)
 
 o = overlays.read_text()
 if "import com.shiva.vyom.R" not in o:
@@ -112,7 +117,12 @@ if "R.drawable.stg_primary_monogram" not in o:
     if anchor not in o:
         raise SystemExit("Settings footer anchor not found")
     o = o.replace(anchor, insert, 1)
-    overlays.write_text(o)
+    o = o.replace("""                    Image(
+                        painter = painterResource(R.drawable.stg_primary_monogram),
+                        contentDescription = "Shiva Technologies Group",
+                        modifier = Modifier.padding(start = 8.dp).size(76.dp, 46.dp)
+                    )""", """                    StgMonogram(Modifier.padding(start = 8.dp).width(76.dp).heightIn(min = 46.dp))""")
+overlays.write_text(o)
 
 # Persist all source/resource changes into the base64 source bundle used by CI.
 bundle = Path("Vyom-final.zip")
