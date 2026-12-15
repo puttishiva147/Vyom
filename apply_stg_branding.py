@@ -108,6 +108,22 @@ if "R.drawable.stg_primary_monogram" not in o:
     o = o.replace("""                    Text("SHIVA TECHNOLOGIES GROUP", color = Vx.Ivory, fontSize = 10.sp, fontFamily = FontFamily.Monospace)""", """                    StgMonogram(Modifier.padding(start = 8.dp).width(76.dp).heightIn(min = 46.dp))""")
 overlays.write_text(o)
 
+# Keep the startup path independent of Android vector/SVG resource decoding.
+splash_text = splash.read_text()
+splash_text = splash_text.replace('''            Image(
+                painter = painterResource(R.drawable.stg_primary_monogram),
+                contentDescription = "Shiva Technologies Group",
+                modifier = Modifier.size(112.dp, 67.dp)
+            )''', '''            Text("SHIVA TECHNOLOGIES GROUP", color = Vx.Ivory, fontSize = 10.sp, fontFamily = FontFamily.Monospace)''')
+splash.write_text(splash_text)
+overlays_text = overlays.read_text()
+overlays_text = overlays_text.replace('''                    Image(
+                        painter = painterResource(R.drawable.stg_primary_monogram),
+                        contentDescription = "Shiva Technologies Group",
+                        modifier = Modifier.padding(start = 8.dp).size(76.dp, 46.dp)
+                    )''', '''                    Text("SHIVA TECHNOLOGIES GROUP", color = Vx.Ivory, fontSize = 10.sp, fontFamily = FontFamily.Monospace)''')
+overlays.write_text(overlays_text)
+
 # Persist all source/resource changes into the base64 source bundle used by CI.
 bundle = Path("Vyom-final.zip")
 with zipfile.ZipFile(bundle, "r") as src:
