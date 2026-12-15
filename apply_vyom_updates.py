@@ -223,6 +223,73 @@ s = p.read_text().replace('<a href="https://github.com/codespaces">Codespaces</a
     '<a href="https://github.com/codespaces">Codespaces</a>\n<a href="https://developer.android.com/studio">Android Studio (PC)</a>\n<a href="https://replit.com">Replit</a>\n<a href="https://github.com">GitHub</a>')
 p.write_text(s)
 
+# Branch switcher in the existing top bar.
+patch("app/src/main/java/com/shiva/vyom/ui/MenuBar.kt", """    var menu by remember { mutableStateOf(false) }
+""", """    var menu by remember { mutableStateOf(false) }
+    var branchMenu by remember { mutableStateOf(false) }
+""")
+patch("app/src/main/java/com/shiva/vyom/ui/MenuBar.kt", """        Spacer(Modifier.weight(1f))
+        val parts = buildList {
+""", """        Box {
+            Text(
+                state.activeBranch.replace("-", " ").uppercase(),
+                color = Vx.Ivory, fontSize = 11.sp, fontFamily = FontFamily.Monospace,
+                letterSpacing = 1.sp,
+                modifier = Modifier.clickable { branchMenu = true }.padding(horizontal = 12.dp, vertical = 6.dp)
+            )
+            DropdownMenu(branchMenu, { branchMenu = false }) {
+                state.branches.forEachIndexed { index, branch ->
+                    DropdownMenuItem(
+                        text = { Text("Branch ${index + 1}${if (branch == state.activeBranch) "  • Active" else ""}") },
+                        onClick = { branchMenu = false; state.switchBranch(branch) }
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.weight(1f))
+        val parts = buildList {
+""")
+
+# Accessibility is a protected Android setting: explain it and ask before opening Settings.
+patch("app/src/main/java/com/shiva/vyom/ui/Setup.kt", """import android.content.Context
+""", """import android.app.AlertDialog
+import android.content.Context
+""")
+patch("app/src/main/java/com/shiva/vyom/ui/Setup.kt", """private fun openSystem(ctx: Context, action: String, failMsg: String) {
+""", """private fun requestVyomInput(ctx: Context) {
+    AlertDialog.Builder(ctx)
+        .setTitle("Allow Vyom Input")
+        .setMessage("Android requires you to enable Vyom Input in Accessibility settings. This lets the remote send taps, navigation and text to this device. Nothing is enabled without your approval.")
+        .setNegativeButton("Not now", null)
+        .setPositiveButton("Open settings") { _, _ ->
+            openSystem(ctx, Settings.ACTION_ACCESSIBILITY_SETTINGS, "Open Settings > Accessibility and enable Vyom Input.")
+        }
+        .show()
+}
+
+private fun openSystem(ctx: Context, action: String, failMsg: String) {
+""")
+patch("app/src/main/java/com/shiva/vyom/ui/Setup.kt", """                ) { openSystem(ctx, Settings.ACTION_ACCESSIBILITY_SETTINGS, "Open Settings > Accessibility on the TV.") }
+""", """                ) { requestVyomInput(ctx) }
+""")
+patch("app/src/main/java/com/shiva/vyom/ui/Setup.kt", """                            Button(onClick = {
+                                openSystem(ctx, Settings.ACTION_ACCESSIBILITY_SETTINGS, "Open Settings > Accessibility on the TV.")
+                            }) { Text("Turn on") }
+""", """                            Button(onClick = { requestVyomInput(ctx) }) { Text("Turn on") }
+""")
+patch("app/src/main/java/com/shiva/vyom/ui/Setup.kt", """import androidx.compose.foundation.layout.width
+""", """import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+""")
+for oldw,neww in [("Modifier.width(720.dp).popIn(state)","Modifier.fillMaxWidth(0.94f).widthIn(max = 720.dp).popIn(state)"),("Modifier.width(820.dp).popIn(state)","Modifier.fillMaxWidth(0.94f).widthIn(max = 820.dp).popIn(state)"),("Modifier.width(760.dp).popIn(state)","Modifier.fillMaxWidth(0.94f).widthIn(max = 760.dp).popIn(state)")]:
+    p = root / "app/src/main/java/com/shiva/vyom/ui/Setup.kt"
+    t = p.read_text()
+    if oldw in t: p.write_text(t.replace(oldw,neww,1))
+# Smaller QR and setup content on compact screens.
+p = root / "app/src/main/java/com/shiva/vyom/ui/Setup.kt"
+t = p.read_text().replace("QrCode(url, 280.dp)", "QrCode(url, 160.dp)").replace("QrCode(url, 240.dp)", "QrCode(url, 180.dp)").replace("Modifier.size(240.dp)", "Modifier.size(180.dp)")
+p.write_text(t)
+
 # Persist all patched source back into the base64 ZIP consumed by the build workflow.
 bundle = Path("Vyom-final.zip")
 with zipfile.ZipFile(bundle, "r") as src:
