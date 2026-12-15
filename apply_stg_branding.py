@@ -5,25 +5,7 @@ root = Path("Vyom")
 splash = root / "app/src/main/java/com/shiva/vyom/ui/Splash.kt"
 overlays = root / "app/src/main/java/com/shiva/vyom/ui/Overlays.kt"
 drawable = root / "app/src/main/res/drawable/stg_primary_monogram.xml"
-
-vector = """<?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="400dp"
-    android:height="240dp"
-    android:viewportWidth="400"
-    android:viewportHeight="240">
-    <path android:fillColor="#090909" android:pathData="M0,0h400v240h-400z" />
-    <group android:translateX="55" android:translateY="60">
-        <group android:translateX="13">
-            <path android:fillColor="@android:color/transparent" android:strokeColor="#C5C5C5" android:strokeWidth="14" android:strokeLineJoin="miter" android:strokeLineCap="butt" android:pathData="M20,100H70V60H20V20H170" />
-            <path android:fillColor="@android:color/transparent" android:strokeColor="#C5C5C5" android:strokeWidth="14" android:strokeLineJoin="miter" android:strokeLineCap="butt" android:pathData="M251,20H191V100H251V60H221" />
-            <path android:fillColor="@android:color/transparent" android:strokeColor="#C9A96E" android:strokeWidth="14" android:strokeLineJoin="miter" android:strokeLineCap="butt" android:pathData="M120,35V107" />
-        </group>
-    </group>
-</vector>
-"""
-drawable.parent.mkdir(parents=True, exist_ok=True)
-drawable.write_text(vector)
+drawable.unlink(missing_ok=True)
 
 brand = root / "app/src/main/java/com/shiva/vyom/ui/StgBrand.kt"
 brand.write_text("""package com.shiva.vyom.ui
@@ -97,11 +79,7 @@ if "R.drawable.stg_primary_monogram" not in s:
     if anchor not in s:
         raise SystemExit("Splash tagline anchor not found")
     s = s.replace(anchor, insert, 1)
-    s = s.replace("""            Image(
-                painter = painterResource(R.drawable.stg_primary_monogram),
-                contentDescription = "Shiva Technologies Group",
-                modifier = Modifier.size(112.dp, 67.dp)
-            )""", """            StgMonogram(Modifier.size(112.dp, 67.dp))""")
+    s = s.replace("""            Text("SHIVA TECHNOLOGIES GROUP", color = Vx.Ivory, fontSize = 10.sp, fontFamily = FontFamily.Monospace)""", """            StgMonogram(Modifier.size(112.dp, 67.dp))""")
 splash.write_text(s)
 
 o = overlays.read_text()
@@ -127,11 +105,7 @@ if "R.drawable.stg_primary_monogram" not in o:
     if anchor not in o:
         raise SystemExit("Settings footer anchor not found")
     o = o.replace(anchor, insert, 1)
-    o = o.replace("""                    Image(
-                        painter = painterResource(R.drawable.stg_primary_monogram),
-                        contentDescription = "Shiva Technologies Group",
-                        modifier = Modifier.padding(start = 8.dp).size(76.dp, 46.dp)
-                    )""", """                    StgMonogram(Modifier.padding(start = 8.dp).width(76.dp).heightIn(min = 46.dp))""")
+    o = o.replace("""                    Text("SHIVA TECHNOLOGIES GROUP", color = Vx.Ivory, fontSize = 10.sp, fontFamily = FontFamily.Monospace)""", """                    StgMonogram(Modifier.padding(start = 8.dp).width(76.dp).heightIn(min = 46.dp))""")
 overlays.write_text(o)
 
 # Persist all source/resource changes into the base64 source bundle used by CI.
@@ -141,7 +115,6 @@ with zipfile.ZipFile(bundle, "r") as src:
 changes = {
     "Vyom/app/src/main/java/com/shiva/vyom/ui/Splash.kt": splash.read_bytes(),
     "Vyom/app/src/main/java/com/shiva/vyom/ui/Overlays.kt": overlays.read_bytes(),
-    "Vyom/app/src/main/res/drawable/stg_primary_monogram.xml": drawable.read_bytes(),
     "Vyom/app/src/main/java/com/shiva/vyom/ui/StgBrand.kt": brand.read_bytes(),
 }
 out = io.BytesIO()
