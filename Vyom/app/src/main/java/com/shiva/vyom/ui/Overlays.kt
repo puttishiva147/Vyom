@@ -52,6 +52,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
@@ -472,12 +473,14 @@ fun ProfileGate(state: DesktopState) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("branch_1", "branch_2", "branch_3").forEachIndexed { index, id ->
                         val selected = state.pendingProfile == id
+                        val branchInteraction = remember(id) { MutableInteractionSource() }
+                        val branchFocused by branchInteraction.collectIsFocusedAsState()
                         val branchModifier = Modifier.weight(1f)
                             .then(if (index == 0) Modifier.focusRequester(firstBranchFocus) else Modifier)
                             .background(if (selected) Vx.Ghost else Vx.Graphite, RoundedCornerShape(14.dp))
-                            .border(2.dp, if (selected) Vx.Ember else Vx.Edge, RoundedCornerShape(14.dp))
-                            .clickable { state.requestProfile(id) }
-                            .focusable()
+                            .border(if (branchFocused || selected) 2.dp else 1.dp, if (branchFocused) Vx.Ivory else if (selected) Vx.Ember else Vx.Edge, RoundedCornerShape(14.dp))
+                            .clickable(interactionSource = branchInteraction, indication = null) { state.requestProfile(id) }
+                            .focusable(interactionSource = branchInteraction)
                             .padding(vertical = 14.dp, horizontal = 6.dp)
                         Column(
                             branchModifier,

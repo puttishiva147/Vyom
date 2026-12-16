@@ -10,6 +10,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -248,9 +251,14 @@ private fun DesktopIcon(state: DesktopState, item: DesktopItem) {
     var off by remember(item.x, item.y) { mutableStateOf(IntOffset(item.x, item.y)) }
     var menu by remember { mutableStateOf(false) }
     val fb = rememberFeedback(state)
+    val focusSource = remember { MutableInteractionSource() }
+    val focused by focusSource.collectIsFocusedAsState()
+    val iconShape = RoundedCornerShape(12.dp)
     Box(
         Modifier
             .offset { off }
+            .background(if (focused) Vx.Ghost.copy(alpha = 0.88f) else Color.Transparent, iconShape)
+            .border(if (focused) 2.dp else 1.dp, if (focused) Vx.Ember else Color.Transparent, iconShape)
             .width(110.dp)
             .pointerInput(item.shortcut.id) {
                 detectDragGestures(
@@ -261,9 +269,12 @@ private fun DesktopIcon(state: DesktopState, item: DesktopItem) {
                 }
             }
             .combinedClickable(
+                interactionSource = focusSource,
+                indication = null,
                 onClick = { fb.tap(); state.open(item.shortcut) },
                 onLongClick = { fb.heavy(); menu = true }
             )
+            .focusable(interactionSource = focusSource)
             .secondaryClick { menu = true }
     ) {
         Column(Modifier.padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {

@@ -3,6 +3,8 @@ package com.shiva.vyom.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -48,6 +50,12 @@ fun MenuBar(state: DesktopState) {
     }
     var menu by remember { mutableStateOf(false) }
     var profilesMenu by remember { mutableStateOf(false) }
+    val menuFocus = remember { MutableInteractionSource() }
+    val menuFocused by menuFocus.collectIsFocusedAsState()
+    val profileFocus = remember { MutableInteractionSource() }
+    val profileFocused by profileFocus.collectIsFocusedAsState()
+    val statusFocus = remember { MutableInteractionSource() }
+    val statusFocused by statusFocus.collectIsFocusedAsState()
 
     Row(
         Modifier
@@ -60,7 +68,9 @@ fun MenuBar(state: DesktopState) {
         Box {
             Row(
                 Modifier
-                    .clickable { fb.tap(); menu = true }
+                    .background(if (menuFocused) Vx.Ghost else androidx.compose.ui.graphics.Color.Transparent, androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
+                    .clickable(interactionSource = menuFocus, indication = null) { fb.tap(); menu = true }
+                    .focusable(interactionSource = menuFocus)
                     .padding(vertical = 4.dp, horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -86,7 +96,9 @@ fun MenuBar(state: DesktopState) {
                 fontSize = 10.sp,
                 fontFamily = FontFamily.Monospace,
                 letterSpacing = 1.sp,
-                modifier = Modifier.clickable { profilesMenu = true }.padding(horizontal = 10.dp, vertical = 6.dp)
+                modifier = Modifier.background(if (profileFocused) Vx.Ghost else androidx.compose.ui.graphics.Color.Transparent, androidx.compose.foundation.shape.RoundedCornerShape(6.dp))
+                    .clickable(interactionSource = profileFocus, indication = null) { profilesMenu = true }
+                    .focusable(interactionSource = profileFocus).padding(horizontal = 10.dp, vertical = 6.dp)
             )
             DropdownMenu(profilesMenu, { profilesMenu = false }) {
                 listOf("branch_1" to "Branch 1", "branch_2" to "Branch 2", "branch_3" to "Branch 3").forEach { (id, label) ->
@@ -106,7 +118,9 @@ fun MenuBar(state: DesktopState) {
             "⌁  ◔  ᛒ",
             color = Vx.Ivory,
             fontSize = 15.sp,
-            modifier = Modifier.clickable { state.quickSettingsOpen = true }.focusable().padding(horizontal = 10.dp)
+            modifier = Modifier.background(if (statusFocused) Vx.Ghost else androidx.compose.ui.graphics.Color.Transparent, androidx.compose.foundation.shape.RoundedCornerShape(6.dp))
+                .clickable(interactionSource = statusFocus, indication = null) { state.quickSettingsOpen = true }
+                .focusable(interactionSource = statusFocus).padding(horizontal = 10.dp)
         )
         Text(
             parts.joinToString("    "),
