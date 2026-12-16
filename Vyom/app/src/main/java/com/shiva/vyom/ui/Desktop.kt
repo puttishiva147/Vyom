@@ -95,6 +95,7 @@ fun DesktopApp(state: DesktopState) {
             if (state.setupOpen) SetupGuide(state)
             if (state.pairOpen) PairPhone(state)
             if (state.devKitOpen) DevKit(state)
+            if (state.quickSettingsOpen) QuickSettingsPanel(state) { state.quickSettingsOpen = false }
             if (showSplash) Splash { showSplash = false }
             if (state.profileGateOpen && !showSplash) ProfileGate(state)
         }
