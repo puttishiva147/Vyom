@@ -461,18 +461,25 @@ fun FolderDialog(state: DesktopState) {
 
 @Composable
 fun ProfileGate(state: DesktopState) {
+    val firstBranchFocus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { firstBranchFocus.requestFocus() }
     Dialog(onDismissRequest = { }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(shape = RoundedCornerShape(22.dp), color = Vx.Panel, modifier = Modifier.fillMaxWidth(0.94f).heightIn(max = 680.dp)) {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Text("CHOOSE YOUR WORKSPACE", color = Vx.Ivory, fontSize = 19.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-                Text("Each branch keeps its own desktop, dock, folders and appearance.", color = Vx.Dim, fontSize = 12.sp)
+                Text("Use the remote arrows to move between branches. Press OK to select.", color = Vx.Dim, fontSize = 12.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("branch_1", "branch_2", "branch_3").forEachIndexed { index, id ->
                         val selected = state.pendingProfile == id
+                        val branchModifier = Modifier.weight(1f)
+                            .then(if (index == 0) Modifier.focusRequester(firstBranchFocus) else Modifier)
+                            .background(if (selected) Vx.Ghost else Vx.Graphite, RoundedCornerShape(14.dp))
+                            .border(2.dp, if (selected) Vx.Ember else Vx.Edge, RoundedCornerShape(14.dp))
+                            .clickable { state.requestProfile(id) }
+                            .focusable()
+                            .padding(vertical = 14.dp, horizontal = 6.dp)
                         Column(
-                            Modifier.weight(1f).background(if (selected) Vx.Ghost else Vx.Graphite, RoundedCornerShape(14.dp))
-                                .border(1.dp, if (selected) Vx.Ember else Vx.Edge, RoundedCornerShape(14.dp))
-                                .clickable { state.requestProfile(id) }.padding(vertical = 14.dp, horizontal = 6.dp),
+                            branchModifier,
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
@@ -491,7 +498,7 @@ fun ProfileGate(state: DesktopState) {
                     singleLine = true,
                     textStyle = TextStyle(color = Vx.Ivory, fontSize = 15.sp, fontFamily = FontFamily.Monospace),
                     cursorBrush = SolidColor(Vx.Ivory),
-                    modifier = Modifier.fillMaxWidth().background(Vx.Graphite, RoundedCornerShape(9.dp)).border(1.dp, Vx.Edge, RoundedCornerShape(9.dp)).padding(13.dp)
+                    modifier = Modifier.fillMaxWidth().background(Vx.Graphite, RoundedCornerShape(9.dp)).border(1.dp, Vx.Edge, RoundedCornerShape(9.dp)).padding(13.dp).focusable()
                 )
                 Text("PIN (optional, 4–12 digits)", color = Vx.Ivory, fontSize = 13.sp)
                 BasicTextField(
@@ -500,7 +507,7 @@ fun ProfileGate(state: DesktopState) {
                     singleLine = true,
                     textStyle = TextStyle(color = Vx.Ivory, fontSize = 16.sp, fontFamily = FontFamily.Monospace),
                     cursorBrush = SolidColor(Vx.Ivory),
-                    modifier = Modifier.fillMaxWidth().background(Vx.Graphite, RoundedCornerShape(9.dp)).border(1.dp, Vx.Edge, RoundedCornerShape(9.dp)).padding(13.dp)
+                    modifier = Modifier.fillMaxWidth().background(Vx.Graphite, RoundedCornerShape(9.dp)).border(1.dp, Vx.Edge, RoundedCornerShape(9.dp)).padding(13.dp).focusable()
                 )
                 Text("Enter existing PIN to unlock (leave new PIN empty).", color = Vx.Dim, fontSize = 11.sp)
                 BasicTextField(
@@ -509,15 +516,15 @@ fun ProfileGate(state: DesktopState) {
                     singleLine = true,
                     textStyle = TextStyle(color = Vx.Ivory, fontSize = 16.sp, fontFamily = FontFamily.Monospace),
                     cursorBrush = SolidColor(Vx.Ivory),
-                    modifier = Modifier.fillMaxWidth().background(Vx.Graphite, RoundedCornerShape(9.dp)).border(1.dp, Vx.Edge, RoundedCornerShape(9.dp)).padding(13.dp)
+                    modifier = Modifier.fillMaxWidth().background(Vx.Graphite, RoundedCornerShape(9.dp)).border(1.dp, Vx.Edge, RoundedCornerShape(9.dp)).padding(13.dp).focusable()
                 )
                 if (state.profileGateError.isNotBlank()) Text(state.profileGateError, color = Vx.Ember, fontSize = 11.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { state.saveCurrentProfileDetails() }, modifier = Modifier.weight(1f)) { Text("Save profile") }
+                    OutlinedButton(onClick = { state.saveCurrentProfileDetails() }, modifier = Modifier.weight(1f).focusable()) { Text("Save profile") }
                     Button(onClick = {
                         if (state.profilePinDraft.isNotBlank()) state.saveCurrentProfileDetails()
                         state.unlockPendingProfile()
-                    }, modifier = Modifier.weight(1f)) { Text("Enter VYOM") }
+                    }, modifier = Modifier.weight(1f).focusable()) { Text("Enter VYOM") }
                 }
             }
         }
