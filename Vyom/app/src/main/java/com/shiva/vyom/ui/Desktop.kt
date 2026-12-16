@@ -1,0 +1,286 @@
+package com.shiva.vyom.ui
+
+import android.content.Context
+import android.graphics.BitmapFactory
+import android.net.Uri
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.PointMode
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.shiva.vyom.DesktopState
+import com.shiva.vyom.data.DesktopItem
+import com.shiva.vyom.system.SystemStatus
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import kotlin.math.roundToInt
+
+const val wallpaperCount = 3
+
+@Composable
+fun DesktopApp(state: DesktopState) {
+    var showSplash by remember { mutableStateOf(!SplashGate.shown && !state.perf) }
+    MaterialTheme(
+        colorScheme = darkColorScheme(
+            primary = Vx.Ember,
+            onPrimary = Vx.Graphite,
+            secondary = Vx.Ivory,
+            background = Vx.Graphite,
+            onBackground = Vx.Ivory,
+            surface = Vx.Panel,
+            onSurface = Vx.Ivory
+        )
+    ) {
+        Box(Modifier.fillMaxSize()) {
+            Wallpaper(state)
+            HeroClock(state, Modifier.padding(start = 56.dp, top = 96.dp))
+            SearchHint(state, Modifier.align(Alignment.Center).offset(y = (-10).dp))
+            DesktopIcons(state)
+            Column(Modifier.fillMaxSize()) {
+                MenuBar(state)
+                Box(Modifier.fillMaxWidth().height(1.dp).background(Vx.Edge))
+                Box(Modifier.weight(1f))
+                Dock(state)
+            }
+            if (state.launchpadOpen) Launchpad(state)
+            if (state.spotlightOpen) Spotlight(state)
+            if (state.settingsOpen) SettingsPanel(state)
+            if (state.tvHelpOpen) TvModeHelp(state)
+            if (state.folderOpenId != null) FolderDialog(state)
+            if (state.setupOpen) SetupGuide(state)
+            if (state.pairOpen) PairPhone(state)
+            if (state.devKitOpen) DevKit(state)
+            if (showSplash) Splash { showSplash = false }
+        }
+    }
+}
+
+// ------------------------------------------------------------------ wallpaper
+
+@Composable
+private fun Wallpaper(state: DesktopState) {
+    val ctx = LocalContext.current
+    val image by produceState<ImageBitmap?>(null, state.wallpaperUri) {
+        val uri = state.wallpaperUri
+        value = if (uri == null) null else withContext(Dispatchers.IO) {
+            val dm = ctx.resources.displayMetrics
+            decode(ctx, Uri.parse(uri), dm.widthPixels, dm.heightPixels)
+        }
+    }
+    val img = image
+    if (img != null) {
+        Image(img, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+    } else {
+        Box(Modifier.fillMaxSize().background(Vx.Graphite)) {
+            when (state.wallpaperIndex) {
+                0 -> DotField()
+                2 -> LineGrid()
+                else -> Unit
+            }
+        }
+    }
+}
+
+private fun decode(ctx: Context, uri: Uri, maxW: Int, maxH: Int): ImageBitmap? = try {
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    ctx.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+    var sample = 1
+    while (bounds.outWidth / (sample * 2) >= maxW && bounds.outHeight / (sample * 2) >= maxH) sample *= 2
+    val opts = BitmapFactory.Options().apply { inSampleSize = sample }
+    ctx.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, opts) }?.asImageBitmap()
+} catch (e: Exception) {
+    null
+}
+
+/** A faint field of dots, the same grid the whole interface is built on. */
+@Composable
+private fun DotField() {
+    Canvas(Modifier.fillMaxSize()) {
+        val step = 24.dp.toPx()
+        val pts = ArrayList<Offset>()
+        var y = step / 2f
+        while (y < size.height) {
+            var x = step / 2f
+            while (x < size.width) {
+                pts.add(Offset(x, y))
+                x += step
+            }
+            y += step
+        }
+        drawPoints(pts, PointMode.Points, Color(0xFF1B1B1F), strokeWidth = 2.6.dp.toPx(), cap = StrokeCap.Round)
+    }
+}
+
+@Composable
+private fun LineGrid() {
+    Canvas(Modifier.fillMaxSize()) {
+        val step = 64.dp.toPx()
+        val c = Color(0xFF16161A)
+        var x = step
+        while (x < size.width) {
+            drawLine(c, Offset(x, 0f), Offset(x, size.height), strokeWidth = 1.dp.toPx())
+            x += step
+        }
+        var y = step
+        while (y < size.height) {
+            drawLine(c, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx())
+            y += step
+        }
+    }
+}
+
+// ------------------------------------------------------------------ hero clock + search hint
+
+@Composable
+private fun HeroClock(state: DesktopState, modifier: Modifier = Modifier) {
+    val time by produceState("", state.clock24) {
+        while (true) {
+            value = SystemStatus.hero(state.clock24)
+            delay(10_000)
+        }
+    }
+    val date by produceState("") {
+        while (true) {
+            value = SystemStatus.dateLine()
+            delay(60_000)
+        }
+    }
+    if (time.isEmpty()) return
+    Column(modifier) {
+        DotText(time, pitch = 16.dp, ghost = true)
+        Spacer(Modifier.height(22.dp))
+        Text(
+            date,
+            color = Vx.Dim,
+            fontSize = 15.sp,
+            fontFamily = FontFamily.Monospace,
+            letterSpacing = 3.sp
+        )
+    }
+}
+
+@Composable
+private fun SearchHint(state: DesktopState, modifier: Modifier = Modifier) {
+    val fb = rememberFeedback(state)
+    val shape = RoundedCornerShape(16.dp)
+    Row(
+        modifier
+            .width(560.dp)
+            .height(58.dp)
+            .background(Vx.Panel, shape)
+            .border(1.dp, Vx.Edge, shape)
+            .clickable { fb.tap(); state.toggleSpotlight() }
+            .padding(horizontal = 24.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(">", color = Vx.Ember, fontSize = 17.sp, fontFamily = FontFamily.Monospace)
+        Text(
+            "   search apps, files, the web",
+            color = Vx.Dim,
+            fontSize = 17.sp,
+            fontFamily = FontFamily.Monospace,
+            modifier = Modifier.weight(1f)
+        )
+        Text("CTRL + SPACE", color = Color(0xFF5A5A60), fontSize = 11.sp, fontFamily = FontFamily.Monospace, letterSpacing = 2.sp)
+    }
+}
+
+// ------------------------------------------------------------------ desktop icons
+
+@Composable
+private fun DesktopIcons(state: DesktopState) {
+    state.desktop.forEach { item ->
+        key(item.shortcut.id) { DesktopIcon(state, item) }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun DesktopIcon(state: DesktopState, item: DesktopItem) {
+    var off by remember(item.x, item.y) { mutableStateOf(IntOffset(item.x, item.y)) }
+    var menu by remember { mutableStateOf(false) }
+    val fb = rememberFeedback(state)
+    Box(
+        Modifier
+            .offset { off }
+            .width(110.dp)
+            .pointerInput(item.shortcut.id) {
+                detectDragGestures(
+                    onDragEnd = { state.moveDesktop(item.shortcut.id, off.x, off.y) }
+                ) { change, drag ->
+                    change.consume()
+                    off = IntOffset(off.x + drag.x.roundToInt(), off.y + drag.y.roundToInt())
+                }
+            }
+            .combinedClickable(
+                onClick = { fb.tap(); state.open(item.shortcut) },
+                onLongClick = { fb.heavy(); menu = true }
+            )
+            .secondaryClick { menu = true }
+    ) {
+        Column(Modifier.padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            ShortcutIcon(item.shortcut, 64.dp)
+            Text(
+                item.shortcut.label.uppercase(),
+                color = Vx.Dim,
+                fontSize = 11.sp,
+                fontFamily = FontFamily.Monospace,
+                letterSpacing = 2.sp,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 10.dp)
+            )
+        }
+        DropdownMenu(menu, { menu = false }) {
+            DropdownMenuItem(text = { Text("Open") }, onClick = { menu = false; state.open(item.shortcut) })
+            DropdownMenuItem(text = { Text("Remove from desktop") }, onClick = {
+                menu = false; state.removeFromDesktop(item.shortcut.id)
+            })
+        }
+    }
+}

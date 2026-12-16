@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Vyom</string>
+    <string name="a11y_label">Vyom Input</string>
+    <string name="a11y_desc">Lets a paired phone or keyboard control the whole TV (cursor, taps, scrolling, typing) and adds PC-style shortcuts such as Ctrl+Space and Alt+Tab.</string>
+</resources>
