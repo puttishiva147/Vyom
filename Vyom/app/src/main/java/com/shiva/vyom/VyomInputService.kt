@@ -288,7 +288,7 @@ class VyomInputService : AccessibilityService() {
     private fun findFocusable(node: AccessibilityNodeInfo, direction: Int): AccessibilityNodeInfo? {
         val count = node.childCount
         if (count == 0) return if (node.isFocusable || node.isClickable) node else null
-        val ordered = if (direction == AccessibilityNodeInfo.FOCUS_UP || direction == AccessibilityNodeInfo.FOCUS_LEFT)
+        val ordered = if (direction == View.FOCUS_UP || direction == View.FOCUS_LEFT)
             (count - 1 downTo 0) else (0 until count)
         for (index in ordered) {
             val child = node.getChild(index) ?: continue
