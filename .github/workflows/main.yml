@@ -169,7 +169,7 @@ jobs:
                   if info.filename==target: data=s.encode(); found=True
                   new.writestr(info,data)
           if not found: raise SystemExit("Prefs.kt not found in source bundle")
-              pathlib.Path("vyom-bundle.txt").write_text(base64.b64encode(out.getvalue()).decode("ascii") + "\n")
+          pathlib.Path("vyom-bundle.txt").write_text(base64.b64encode(out.getvalue()).decode("ascii") + "\n")
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
