@@ -27,12 +27,24 @@ small{margin-top:28px;color:#5A5A60;font-size:11px;letter-spacing:.22em}
 <div class="mark" id="m"></div>
 <form id="f"><div class="box"><b>&gt;</b><input id="q" autofocus autocomplete="off" spellcheck="false" placeholder="search or type a url"></div></form>
 <div class="links">
+<a href="https://gemini.google.com">Gemini</a>
+<a href="https://labs.google/fx/tools/flow">Google Flow</a>
+<a href="https://aistudio.google.com">Google AI Studio</a>
+<a href="https://grok.com">Grok</a>
 <a href="https://claude.ai">Claude</a>
+<a href="https://chatgpt.com">ChatGPT</a>
 <a href="https://claude.ai/code">Claude Code</a>
 <a href="https://chatgpt.com/codex">Codex</a>
-<a href="https://vscode.dev">VS Code</a>
-<a href="https://github.com/codespaces">Codespaces</a>
+<a href="https://vercel.com/dashboard">Vercel</a>
+<a href="https://app.netlify.com">Netlify</a>
+<a href="https://aistudio.google.com">AI Studio</a>
+<a href="https://replit.com">Replit</a>
 <a href="https://github.com">GitHub</a>
+<a href="https://vscode.dev">VS Code</a>
+<a href="https://firebase.google.com">Firebase</a>
+<a href="https://www.notion.so">Notion</a>
+<a href="https://www.canva.com">Canva</a>
+<a href="https://github.com/codespaces">Codespaces</a>
 </div>
 <small>DESKTOP MODE</small>
 <script>
