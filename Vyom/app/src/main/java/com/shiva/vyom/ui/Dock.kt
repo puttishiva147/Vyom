@@ -51,6 +51,7 @@ import com.shiva.vyom.data.Shortcut
 import kotlinx.coroutines.launch
 
 private val launchpadShortcut = Shortcut("launchpad", "Launchpad", glyph = "grid")
+private val vyomSettingsShortcut = Shortcut("vyom-settings", "VYOM Settings", glyph = "gear")
 
 @Composable
 fun Dock(state: DesktopState) {
@@ -84,7 +85,8 @@ fun Dock(state: DesktopState) {
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.Bottom
         ) {
-            state.dock.forEach { s -> DockIcon(state, s, isLaunchpad = false) }
+            state.dock.filterNot { it.id == "vyom-settings" }.forEach { s -> DockIcon(state, s, isLaunchpad = false) }
+            DockIcon(state, vyomSettingsShortcut, isLaunchpad = false)
             Box(Modifier.width(1.dp).height(state.dockSize.dp).background(Vx.Edge))
             DockIcon(state, launchpadShortcut, isLaunchpad = true)
         }
@@ -100,7 +102,7 @@ private fun DockIcon(state: DesktopState, s: Shortcut, isLaunchpad: Boolean) {
     val focused by src.collectIsFocusedAsState()
     val active = hovered || focused
     val scale by animateFloatAsState(
-        targetValue = if (active) 1.35f else 1f,
+        targetValue = if (active) 1.08f else 1f,
         animationSpec = if (state.perf) snap() else spring(dampingRatio = 0.55f, stiffness = 500f),
         label = "dock-scale"
     )
@@ -123,11 +125,9 @@ private fun DockIcon(state: DesktopState, s: Shortcut, isLaunchpad: Boolean) {
             state.openLaunchpad()
             return
         }
-        if (!state.perf) {
-            scope.launch {
-                bounce.animateTo(-26f, tween(140))
-                bounce.animateTo(0f, spring(dampingRatio = 0.35f, stiffness = 400f))
-            }
+        if (s.id == "vyom-settings") {
+            state.openSettings()
+            return
         }
         state.open(s)
     }
