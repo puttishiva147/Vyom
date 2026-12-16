@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.shiva.vyom.system.InputBridge
 
 @Composable
 fun BrowserScreen(
@@ -65,6 +66,8 @@ fun BrowserScreen(
             onBackground = Vx.Ivory, surface = Vx.Panel, onSurface = Vx.Ivory
         )
     ) {
+        var pointerMode by remember { mutableStateOf(false) }
+        var keyboardOpen by remember { mutableStateOf(false) }
         Box(Modifier.fillMaxSize().background(Vx.Graphite)) {
         Column(Modifier.fillMaxSize()) {
             if (appMode) {
@@ -72,7 +75,7 @@ fun BrowserScreen(
                 if (b.tabs.size > 1) TabStrip(b)
             } else {
                 TabStrip(b)
-                Toolbar(b, onHome, onPin)
+                Toolbar(b, onHome, onPin, pointerMode, { enabled -> pointerMode = enabled; InputBridge.service?.setRemotePointerMode(enabled) }, { keyboardOpen = !keyboardOpen })
             }
             val progress = b.current?.progress ?: 0f
             Box(Modifier.fillMaxWidth().height(2.dp)) {
@@ -82,6 +85,7 @@ fun BrowserScreen(
             }
             Box(Modifier.weight(1f).fillMaxWidth()) { WebHost(b) }
         }
+        if (keyboardOpen) BrowserRemoteKeyboard({ b.typeText(it) }, { b.pressBackspace() }, { b.pressEnter() }, { keyboardOpen = false })
         val cv = b.customView
         if (cv != null) {
             AndroidView(modifier = Modifier.fillMaxSize().background(Color.Black), factory = { cv })
@@ -158,7 +162,7 @@ private fun TabStrip(b: BrowserState) {
 }
 
 @Composable
-private fun Toolbar(b: BrowserState, onHome: () -> Unit, onPin: () -> Unit) {
+private fun Toolbar(b: BrowserState, onHome: () -> Unit, onPin: () -> Unit, pointerMode: Boolean, onPointerMode: (Boolean) -> Unit, onKeyboard: () -> Unit) {
     val tab = b.current
     Row(
         Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 14.dp),
@@ -191,6 +195,9 @@ private fun Toolbar(b: BrowserState, onHome: () -> Unit, onPin: () -> Unit) {
         }
         Spacer(Modifier.width(16.dp))
         DotIconButton("home", 24.dp) { onHome() }
+        Text(if (pointerMode) "POINTER ON" else "POINTER", color = if (pointerMode) Vx.Ember else Vx.Dim, fontSize = 9.sp,
+            modifier = Modifier.clickable { onPointerMode(!pointerMode) }.padding(horizontal = 6.dp, vertical = 10.dp))
+        Text("KEYS", color = Vx.Ivory, fontSize = 9.sp, modifier = Modifier.clickable { onKeyboard() }.padding(horizontal = 6.dp, vertical = 10.dp))
     }
 }
 
@@ -273,3 +280,28 @@ private fun AppBar(b: BrowserState, title: String, onHome: () -> Unit, onClose: 
     Box(Modifier.fillMaxWidth().height(1.dp).background(Vx.Edge))
 }
 
+
+@Composable
+private fun BrowserRemoteKeyboard(onText: (String) -> Unit, onBackspace: () -> Unit, onEnter: () -> Unit, onClose: () -> Unit) {
+    Column(Modifier.fillMaxWidth().background(Vx.Panel).border(1.dp, Vx.Edge, RoundedCornerShape(12.dp)).padding(8.dp),
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("ON-SCREEN KEYBOARD", color = Vx.Ivory, fontSize = 10.sp, modifier = Modifier.weight(1f))
+            Text("CLOSE", color = Vx.Ember, fontSize = 10.sp, modifier = Modifier.clickable { onClose() }.padding(8.dp))
+        }
+        listOf("1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm").forEach { line ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)) {
+                line.forEach { ch ->
+                    Box(Modifier.weight(1f).background(Vx.Graphite, RoundedCornerShape(6.dp)).clickable { onText(ch.toString()) }.padding(vertical = 9.dp), contentAlignment = Alignment.Center) {
+                        Text(ch.toString(), color = Vx.Ivory, fontSize = 13.sp)
+                    }
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
+            Text("SPACE", color = Vx.Ivory, modifier = Modifier.weight(1f).background(Vx.Graphite, RoundedCornerShape(6.dp)).clickable { onText(" ") }.padding(10.dp))
+            Text("⌫", color = Vx.Ivory, modifier = Modifier.background(Vx.Graphite, RoundedCornerShape(6.dp)).clickable { onBackspace() }.padding(10.dp))
+            Text("ENTER", color = Vx.Ember, modifier = Modifier.background(Vx.Graphite, RoundedCornerShape(6.dp)).clickable { onEnter() }.padding(10.dp))
+        }
+    }
+}
