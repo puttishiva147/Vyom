@@ -4,6 +4,10 @@ on:
   push:
   workflow_dispatch:
 
+concurrency:
+  group: vyom-apk-build
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
@@ -92,13 +96,7 @@ jobs:
               raise SystemExit("Components.kt was not found in the original Vyom bundle.")
           bundle_path.write_text(base64.b64encode(out.getvalue()).decode("ascii") + "\n")
           PY
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add vyom-bundle.txt
-          if ! git diff --cached --quiet; then
-            git commit -m "Fix secondary pointer button API in Vyom"
-            git push origin HEAD:main
-          fi
+          # Source changes are tracked directly in the repository; do not push from the build job.
 
       - name: Harden startup preferences and persist source bundle
         run: |
@@ -173,13 +171,7 @@ jobs:
           if not found: raise SystemExit("Prefs.kt not found in source bundle")
           pathlib.Path("vyom-bundle.txt").write_text(base64.b64encode(out.getvalue()).decode("ascii") + "\n")
           PY
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add vyom-bundle.txt
-          if ! git diff --cached --quiet; then
-            git commit -m "Harden VYOM startup preference recovery"
-            git push origin HEAD:main
-          fi
+          # Source changes are tracked directly in the repository; do not push from the build job.
 
       - name: Apply VYOM workspace updates and persist source bundle
         run: |
