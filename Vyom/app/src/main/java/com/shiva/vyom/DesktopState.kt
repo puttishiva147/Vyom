@@ -40,6 +40,7 @@ class DesktopState(
     var setupOpen by mutableStateOf(!prefs.onboarded)
     var pairOpen by mutableStateOf(false)
     var devKitOpen by mutableStateOf(false)
+    var quickSettingsOpen by mutableStateOf(false)
     var hoverLabel by mutableStateOf<String?>(null)
     var folderOpenId by mutableStateOf<String?>(null)
     var folderItems by mutableStateOf<List<Shortcut>>(emptyList())
@@ -148,6 +149,7 @@ class DesktopState(
     }
 
     fun closeOverlays() {
+        quickSettingsOpen = false
         spotlightOpen = false
         launchpadOpen = false
         settingsOpen = false
