@@ -213,16 +213,18 @@ private fun HeroClock(state: DesktopState, modifier: Modifier = Modifier) {
 @Composable
 private fun SearchHint(state: DesktopState, modifier: Modifier = Modifier) {
     val fb = rememberFeedback(state)
+    val focusSource = remember { MutableInteractionSource() }
+    val focused by focusSource.collectIsFocusedAsState()
     val shape = RoundedCornerShape(16.dp)
     Row(
         modifier
             .fillMaxWidth()
             .widthIn(max = 560.dp)
             .height(58.dp)
-            .background(Vx.Panel, shape)
-            .border(1.dp, Vx.Edge, shape)
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { fb.tap(); state.toggleSpotlight() }
-            .focusable()
+            .background(if (focused) Vx.Ghost else Vx.Panel, shape)
+            .border(if (focused) 2.dp else 1.dp, if (focused) Vx.Ember else Vx.Edge, shape)
+            .clickable(interactionSource = focusSource, indication = null) { fb.tap(); state.toggleSpotlight() }
+            .focusable(interactionSource = focusSource)
             .padding(horizontal = 24.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
