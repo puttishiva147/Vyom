@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -95,6 +96,7 @@ fun DesktopApp(state: DesktopState) {
             if (state.pairOpen) PairPhone(state)
             if (state.devKitOpen) DevKit(state)
             if (showSplash) Splash { showSplash = false }
+            if (state.profileGateOpen) ProfileGate(state)
         }
     }
 }
@@ -209,7 +211,8 @@ private fun SearchHint(state: DesktopState, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(16.dp)
     Row(
         modifier
-            .width(560.dp)
+            .fillMaxWidth()
+            .widthIn(max = 560.dp)
             .height(58.dp)
             .background(Vx.Panel, shape)
             .border(1.dp, Vx.Edge, shape)
