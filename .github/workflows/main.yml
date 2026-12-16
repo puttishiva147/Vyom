@@ -15,7 +15,10 @@ jobs:
 
       - name: Unpack project
         run: |
-          if [ -f vyom-bundle.txt ]; then base64 -d vyom-bundle.txt > Vyom-final.zip; fi
+          if [ -f vyom-bundle.txt ]; then
+            sed -i 's/\\\\n$//' vyom-bundle.txt
+            base64 -d vyom-bundle.txt > Vyom-final.zip
+          fi
           unzip -q Vyom-final.zip
           ls Vyom
 
