@@ -61,6 +61,7 @@ fun MenuBar(state: DesktopState) {
         Modifier
             .fillMaxWidth()
             .height(36.dp)
+            .focusGroup()
             .background(Vx.Graphite.copy(alpha = 0.9f))
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically
