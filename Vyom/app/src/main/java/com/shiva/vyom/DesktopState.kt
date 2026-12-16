@@ -249,16 +249,27 @@ class DesktopState(
 
     fun addDevTools() {
         val tools = listOf(
-            Shortcut("claude-code", "Claude Code", url = "https://claude.ai/code", glyph = "spark"),
-            Shortcut("codex", "Codex", url = "https://chatgpt.com/codex", glyph = "bolt"),
-            Shortcut("vscode", "VS Code", url = "https://vscode.dev", glyph = "code"),
-            Shortcut("codespaces", "Codespaces", url = "https://github.com/codespaces", glyph = "code"),
-            Shortcut("github", "GitHub", url = "https://github.com", glyph = "globe")
+            Shortcut("gemini", "Gemini", url = "https://gemini.google.com", glyph = "spark", webApp = true),
+            Shortcut("google-flow", "Google Flow", url = "https://labs.google/fx/tools/flow", glyph = "spark", webApp = true),
+            Shortcut("google-ai-studio", "Google AI Studio", url = "https://aistudio.google.com", glyph = "spark", webApp = true),
+            Shortcut("grok", "Grok", url = "https://grok.com", glyph = "chat", webApp = true),
+            Shortcut("claude", "Claude", url = "https://claude.ai", glyph = "chat", webApp = true),
+            Shortcut("chatgpt", "ChatGPT", url = "https://chatgpt.com", glyph = "chat", webApp = true),
+            Shortcut("claude-code", "Claude Code", url = "https://claude.ai/code", glyph = "spark", webApp = true),
+            Shortcut("codex", "Codex", url = "https://chatgpt.com/codex", glyph = "bolt", webApp = true),
+            Shortcut("vercel", "Vercel", url = "https://vercel.com/dashboard", glyph = "code", webApp = true),
+            Shortcut("netlify", "Netlify", url = "https://app.netlify.com", glyph = "code", webApp = true),
+            Shortcut("replit", "Replit", url = "https://replit.com", glyph = "code", webApp = true),
+            Shortcut("firebase", "Firebase", url = "https://firebase.google.com", glyph = "database", webApp = true),
+            Shortcut("github", "GitHub", url = "https://github.com", glyph = "globe", webApp = true),
+            Shortcut("vscode", "VS Code", url = "https://vscode.dev", glyph = "code", webApp = true),
+            Shortcut("codespaces", "Codespaces", url = "https://github.com/codespaces", glyph = "code", webApp = true),
+            Shortcut("notion", "Notion", url = "https://www.notion.so", glyph = "file", webApp = true),
+            Shortcut("canva", "Canva", url = "https://www.canva.com", glyph = "image", webApp = true)
         )
         tools.forEach { addToDesktop(it) }
-        android.widget.Toast.makeText(ctx, "Dev tools added to the desktop", android.widget.Toast.LENGTH_SHORT).show()
+        android.widget.Toast.makeText(ctx, "AI and developer shortcuts added to this branch desktop", android.widget.Toast.LENGTH_SHORT).show()
     }
-
     fun resetLayout() {
         prefs.resetLayout()
         dock = prefs.loadDock()
