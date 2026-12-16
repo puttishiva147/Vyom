@@ -24,7 +24,7 @@ class DesktopState(
 ) {
     var apps by mutableStateOf<List<Shortcut>>(emptyList())
     var activeProfile by mutableStateOf(prefs.activeProfile)
-    var profileGateOpen by mutableStateOf(true)
+    var profileGateOpen by mutableStateOf(false)
     var pendingProfile by mutableStateOf(prefs.activeProfile)
     var profilePinInput by mutableStateOf("")
     var profileGateError by mutableStateOf("")

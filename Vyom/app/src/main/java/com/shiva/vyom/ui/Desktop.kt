@@ -64,7 +64,7 @@ const val wallpaperCount = 3
 
 @Composable
 fun DesktopApp(state: DesktopState) {
-    var showSplash by remember { mutableStateOf(!SplashGate.shown && !state.perf) }
+    var showSplash by remember { mutableStateOf(true) }
     MaterialTheme(
         colorScheme = darkColorScheme(
             primary = Vx.Ember,
