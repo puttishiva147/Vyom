@@ -249,9 +249,9 @@ fun SettingsPanel(state: DesktopState) {
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Surface(
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(0.dp),
             color = Vx.Panel,
-            modifier = Modifier.fillMaxWidth(0.96f).heightIn(max = 720.dp).popIn(state)
+            modifier = Modifier.fillMaxSize().popIn(state)
         ) {
             Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -477,7 +477,7 @@ fun ProfileGate(state: DesktopState) {
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Box(Modifier.size(48.dp).background(if (index == 0) Vx.Ember else Vx.Edge, RoundedCornerShape(24.dp)), contentAlignment = Alignment.Center) {
-                                Text((index + 1).toString(), color = Vx.Ivory, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                                Text(state.profileDisplayName(id).take(1).uppercase(), color = Vx.Ivory, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                             }
                             Text(state.profileDisplayName(id), color = Vx.Ivory, fontSize = 11.sp, textAlign = TextAlign.Center, maxLines = 2)
                             Text(if (selected) "SELECTED" else "CHOOSE", color = Vx.Dim, fontSize = 9.sp)
