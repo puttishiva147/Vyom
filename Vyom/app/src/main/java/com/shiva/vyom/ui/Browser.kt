@@ -172,7 +172,17 @@ private fun Toolbar(b: BrowserState, onHome: () -> Unit, onPin: () -> Unit) {
         Spacer(Modifier.width(16.dp))
         Address(b, Modifier.weight(1f))
         Spacer(Modifier.width(12.dp))
-        DotIconButton("pin", 24.dp) { onPin() }
+        Row(
+            Modifier.background(Vx.Panel, RoundedCornerShape(10.dp))
+                .border(1.dp, Vx.Edge, RoundedCornerShape(10.dp))
+                .clickable { onPin() }
+                .padding(horizontal = 12.dp, vertical = 9.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            DotIconButton("pin", 16.dp) { onPin() }
+            Spacer(Modifier.width(5.dp))
+            Text("ADD TO HOME", color = Vx.Ivory, fontSize = 10.sp, fontFamily = FontFamily.Monospace, letterSpacing = 1.sp)
+        }
         Spacer(Modifier.width(12.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(6.dp).background(Vx.Ember, CircleShape))
