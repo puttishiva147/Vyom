@@ -223,8 +223,8 @@ private fun SearchHint(state: DesktopState, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(16.dp)
     Row(
         modifier
-            .fillMaxWidth()
             .widthIn(max = 560.dp)
+            .fillMaxWidth()
             .height(58.dp)
             .background(if (focused) Vx.Ghost else Vx.Panel, shape)
             .border(if (focused) 2.dp else 1.dp, if (focused) Vx.Ember else Vx.Edge, shape)
