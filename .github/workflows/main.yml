@@ -24,6 +24,8 @@ jobs:
             base64 -d vyom-bundle.txt > Vyom-final.zip
           fi
           unzip -oq Vyom-final.zip
+          # Keep tracked source edits from this commit instead of overwriting them with the archived baseline.
+          git checkout HEAD -- Vyom
           ls Vyom
 
       - name: Fix secondary pointer button API and persist source bundle
