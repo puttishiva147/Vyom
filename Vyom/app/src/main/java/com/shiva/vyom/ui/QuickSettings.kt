@@ -11,6 +11,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -81,7 +83,9 @@ fun QuickSettingsPanel(state: DesktopState, onClose: () -> Unit) {
     Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable { onClose() }, contentAlignment = Alignment.TopEnd) {
         Column(
             Modifier.fillMaxHeight().width(390.dp).padding(top = 44.dp, end = 18.dp, bottom = 18.dp)
-                .background(Color(0xFF15151B), RoundedCornerShape(24.dp)).border(1.dp, Color(0xFF34343D), RoundedCornerShape(24.dp)).padding(22.dp),
+                .background(Color(0xFF15151B), RoundedCornerShape(24.dp))
+                .clickable { /* Consume panel taps so they do not dismiss the scrim. */ }
+                .border(1.dp, Color(0xFF34343D), RoundedCornerShape(24.dp)).padding(22.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -128,9 +132,14 @@ fun QuickSettingsPanel(state: DesktopState, onClose: () -> Unit) {
 
 @Composable
 private fun RowScope.QuickTile(title: String, subtitle: String, glyph: String, active: Boolean, onClick: () -> Unit) {
-    Column(Modifier.weight(1f).background(if (active) Color(0xFF3A3028) else Color(0xFF202027), RoundedCornerShape(16.dp))
-        .border(1.dp, if (active) Color(0xFFB47A45) else Color(0xFF303039), RoundedCornerShape(16.dp))
-        .clickable { onClick() }.focusable().padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+    val interactions = remember { MutableInteractionSource() }
+    val focused by interactions.collectIsFocusedAsState()
+    val tileShape = RoundedCornerShape(16.dp)
+    Column(Modifier.weight(1f)
+        .background(if (active) Color(0xFF3A3028) else Color(0xFF202027), tileShape)
+        .border(if (focused) 2.dp else 1.dp, if (focused) Color(0xFFFFB36B) else if (active) Color(0xFFB47A45) else Color(0xFF303039), tileShape)
+        .clickable(interactionSource = interactions, indication = null) { onClick() }
+        .focusable(interactionSource = interactions).padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
         Text(glyph, color = if (active) Color(0xFFFFB36B) else Color.White, fontSize = 22.sp)
         Text(title, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
         Text(subtitle, color = Color(0xFFAAAAAF), fontSize = 10.sp, maxLines = 1)
