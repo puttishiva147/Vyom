@@ -16,7 +16,7 @@ jobs:
       - name: Unpack project
         run: |
           if [ -f vyom-bundle.txt ]; then
-            sed -i 's/\\\\n$//' vyom-bundle.txt
+            sed -i 's/\\n$//' vyom-bundle.txt
             base64 -d vyom-bundle.txt > Vyom-final.zip
           fi
           unzip -q Vyom-final.zip
@@ -165,7 +165,7 @@ jobs:
                   if info.filename==target: data=s.encode(); found=True
                   new.writestr(info,data)
           if not found: raise SystemExit("Prefs.kt not found in source bundle")
-          pathlib.Path("vyom-bundle.txt").write_text(base64.b64encode(out.getvalue()).decode()+"\n")
+              pathlib.Path("vyom-bundle.txt").write_text(base64.b64encode(out.getvalue()).decode("ascii") + "\n")
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -194,7 +194,7 @@ jobs:
                   for path in sorted(pathlib.Path("Vyom").rglob("*")):
                       if path.is_file():
                           archive.write(path, path.as_posix())
-              pathlib.Path("vyom-bundle.txt").write_text(base64.b64encode(out.getvalue()).decode("ascii") + "\\n")
+              pathlib.Path("vyom-bundle.txt").write_text(base64.b64encode(out.getvalue()).decode("ascii") + "\n")
               patch_file.unlink()
           PY
           git config user.name "github-actions[bot]"
