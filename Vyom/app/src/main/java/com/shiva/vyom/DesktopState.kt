@@ -24,6 +24,12 @@ class DesktopState(
 ) {
     var apps by mutableStateOf<List<Shortcut>>(emptyList())
     var activeProfile by mutableStateOf(prefs.activeProfile)
+    var profileGateOpen by mutableStateOf(true)
+    var pendingProfile by mutableStateOf(prefs.activeProfile)
+    var profilePinInput by mutableStateOf("")
+    var profileGateError by mutableStateOf("")
+    var profileNameDraft by mutableStateOf(prefs.profileName(prefs.activeProfile))
+    var profilePinDraft by mutableStateOf("")
     var dock by mutableStateOf(prefs.loadDock())
     var desktop by mutableStateOf(prefs.loadDesktop())
 
@@ -49,6 +55,50 @@ class DesktopState(
     var dockSize by mutableStateOf(prefs.dockSize)
     var wallpaperIndex by mutableStateOf(prefs.wallpaperIndex)
     var wallpaperUri by mutableStateOf(prefs.wallpaperUri)
+
+    fun requestProfile(profileId: String) {
+        if (profileId !in Prefs.PROFILE_IDS) return
+        pendingProfile = profileId
+        profilePinInput = ""
+        profileGateError = ""
+        profileNameDraft = prefs.profileName(profileId)
+        if (!prefs.hasProfilePin(profileId)) {
+            switchProfile(profileId)
+            profileGateOpen = false
+        }
+    }
+
+    fun unlockPendingProfile() {
+        if (prefs.hasProfilePin(pendingProfile) && !prefs.verifyProfilePin(pendingProfile, profilePinInput)) {
+            profileGateError = "Incorrect PIN. Try again."
+            profilePinInput = ""
+            return
+        }
+        switchProfile(pendingProfile)
+        profileGateOpen = false
+        profileGateError = ""
+        profilePinInput = ""
+    }
+
+    fun lockCurrentProfile() {
+        pendingProfile = activeProfile
+        profilePinInput = ""
+        profileGateError = ""
+        profileGateOpen = true
+    }
+
+    fun saveCurrentProfileDetails() {
+        prefs.setProfileName(pendingProfile, profileNameDraft)
+        if (profilePinDraft.isNotBlank()) {
+            if (profilePinDraft.length < 4 || profilePinDraft.any { !it.isDigit() }) {
+                profileGateError = "Use a numeric PIN with at least 4 digits."
+                return
+            }
+            prefs.setProfilePin(pendingProfile, profilePinDraft)
+            profilePinDraft = ""
+        }
+        profileGateError = "Profile details saved."
+    }
 
     fun switchProfile(profileId: String) {
         if (profileId !in Prefs.PROFILE_IDS || profileId == activeProfile) return
