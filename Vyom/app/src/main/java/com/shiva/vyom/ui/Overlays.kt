@@ -297,7 +297,7 @@ fun SettingsPanel(state: DesktopState) {
                                 Text("Dock size: ${state.dockSize} dp", color = Vx.Dim)
                                 Slider(value = state.dockSize.toFloat(), onValueChange = { state.updateDockSize(it.toInt()) }, valueRange = 40f..96f)
                                 OutlinedButton(onClick = { state.createFolder() }, modifier = Modifier.fillMaxWidth()) { Text("Create desktop folder") }
-                                OutlinedButton(onClick = { state.addDevTools() }, modifier = Modifier.fillMaxWidth()) { Text("Add development apps to desktop") }
+                                OutlinedButton(onClick = { state.addDevTools() }, modifier = Modifier.fillMaxWidth()) { Text("Add AI & developer shortcuts to desktop") }
                                 OutlinedButton(onClick = { state.resetLayout() }, modifier = Modifier.fillMaxWidth()) { Text("Reset this branch layout") }
                                 Text("Each branch keeps its own desktop icons, folders and dock.", color = Vx.Dim, fontSize = 12.sp)
                             }
