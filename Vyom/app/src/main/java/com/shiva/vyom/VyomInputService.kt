@@ -150,7 +150,7 @@ class VyomInputService : AccessibilityService() {
                 moveCursor(o.optDouble("dx", 0.0).toFloat(), o.optDouble("dy", 0.0).toFloat())
             }
             "tap" -> { showCursor(); tap(40) }
-            "long" -> { showCursor(); tap(700) }
+            "long", "rightClick" -> { showCursor(); longPress() }
             "scroll" -> { showCursor(); scroll(o.optDouble("dy", 0.0).toFloat()) }
             "dragStart" -> { showCursor(); dragFromX = cx; dragFromY = cy }
             "dragEnd" -> {
@@ -172,17 +172,37 @@ class VyomInputService : AccessibilityService() {
     }
 
     private fun tap(durationMs: Long) {
-        val path = Path().apply { moveTo(cx, cy) }
-        dispatch(path, durationMs)
-    }
-
-    private fun scroll(dy: Float) {
-        val h = resources.displayMetrics.heightPixels - 1f
         val path = Path().apply {
             moveTo(cx, cy)
-            lineTo(cx, (cy - dy).coerceIn(0f, h))
+            lineTo(cx + 1f, cy + 1f)
         }
-        dispatch(path, 200)
+        dispatch(path, durationMs.coerceAtLeast(45L))
+    }
+
+    /** Context click is represented by a deliberate long-press gesture on Android touch surfaces. */
+    private fun longPress() {
+        val path = Path().apply {
+            moveTo(cx, cy)
+            lineTo(cx + 1f, cy + 1f)
+        }
+        dispatch(path, 850L)
+    }
+
+    /** dy is a signed scroll intent from the phone; convert it to a full, reliable TV swipe. */
+    private fun scroll(dy: Float) {
+        val dm = resources.displayMetrics
+        val h = dm.heightPixels.toFloat().coerceAtLeast(1f)
+        val w = dm.widthPixels.toFloat().coerceAtLeast(1f)
+        val distance = (kotlin.math.abs(dy) * 3.0f).coerceIn(h * 0.18f, h * 0.42f)
+        val direction = if (dy >= 0f) -1f else 1f
+        val startY = cy.coerceIn(h * 0.25f, h * 0.75f)
+        val endY = (startY + direction * distance).coerceIn(1f, h - 2f)
+        val startX = cx.coerceIn(w * 0.08f, w * 0.92f)
+        val path = Path().apply {
+            moveTo(startX, startY)
+            lineTo(startX, endY)
+        }
+        dispatch(path, 420L)
     }
 
     private fun swipe(x1: Float, y1: Float, x2: Float, y2: Float, durationMs: Long) {
@@ -196,9 +216,17 @@ class VyomInputService : AccessibilityService() {
     private fun dispatch(path: Path, durationMs: Long) {
         try {
             val stroke = GestureDescription.StrokeDescription(path, 0, durationMs)
-            dispatchGesture(GestureDescription.Builder().addStroke(stroke).build(), null, null)
+            val gesture = GestureDescription.Builder().addStroke(stroke).build()
+            dispatchGesture(gesture, object : GestureResultCallback() {
+                override fun onCompleted(gestureDescription: GestureDescription?) {
+                    super.onCompleted(gestureDescription)
+                }
+                override fun onCancelled(gestureDescription: GestureDescription?) {
+                    super.onCancelled(gestureDescription)
+                }
+            }, main)
         } catch (e: Exception) {
-            // gesture rejected (for example during a screen transition)
+            // The service may be interrupted while the TV changes windows.
         }
     }
 
