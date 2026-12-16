@@ -35,12 +35,12 @@ fun Splash(onDone: () -> Unit) {
     val out = remember { Animatable(1f) }
 
     LaunchedEffect(Unit) {
-        build.animateTo(1f, tween(900, easing = LinearEasing))
+        build.animateTo(1f, tween(1500, easing = LinearEasing))
         delay(120)
-        word.animateTo(1f, tween(650, easing = LinearEasing))
+        word.animateTo(1f, tween(900, easing = LinearEasing))
         tag.animateTo(1f, tween(250))
-        delay(450)
-        out.animateTo(0f, tween(350))
+        delay(900)
+        out.animateTo(0f, tween(500))
         SplashGate.shown = true
         onDone()
     }
