@@ -35,6 +35,7 @@ class VyomInputService : AccessibilityService() {
     private var cursorSize = 0
     private var cx = 0f
     private var cy = 0f
+    @Volatile private var remotePointerMode = false
     private var dragFromX = -1f
     private var dragFromY = -1f
     private val hideCursor = Runnable { cursor?.visibility = View.GONE }
@@ -162,6 +163,8 @@ class VyomInputService : AccessibilityService() {
             "combo" -> combo(o.optString("c"))
         }
     }
+
+    fun setRemotePointerMode(enabled: Boolean) { remotePointerMode = enabled; if (enabled) showCursor() else cursor?.visibility = View.GONE }
 
     fun goHome() {
         performGlobalAction(GLOBAL_ACTION_HOME)
@@ -295,6 +298,17 @@ class VyomInputService : AccessibilityService() {
     // ------------------------------------------------------------ PC shortcuts on a physical keyboard, system-wide
 
     override fun onKeyEvent(event: KeyEvent): Boolean {
+        if (remotePointerMode) {
+            if (event.action != KeyEvent.ACTION_DOWN) return event.keyCode == KeyEvent.KEYCODE_DPAD_CENTER
+            val step = if (event.repeatCount > 0) 34f else 22f
+            when (event.keyCode) {
+                KeyEvent.KEYCODE_DPAD_LEFT -> { showCursor(); moveCursor(-step, 0f); return true }
+                KeyEvent.KEYCODE_DPAD_RIGHT -> { showCursor(); moveCursor(step, 0f); return true }
+                KeyEvent.KEYCODE_DPAD_UP -> { showCursor(); if (event.repeatCount > 2) scroll(110f) else moveCursor(0f, -step); return true }
+                KeyEvent.KEYCODE_DPAD_DOWN -> { showCursor(); if (event.repeatCount > 2) scroll(-110f) else moveCursor(0f, step); return true }
+                KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> { showCursor(); tap(if (event.repeatCount > 0) 650 else 45); return true }
+            }
+        }
         if (event.action != KeyEvent.ACTION_DOWN) return false
         val ctrl = event.isCtrlPressed
         val alt = event.isAltPressed
