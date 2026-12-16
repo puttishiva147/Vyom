@@ -23,7 +23,7 @@ jobs:
             sed -i 's/\\n$//' vyom-bundle.txt
             base64 -d vyom-bundle.txt > Vyom-final.zip
           fi
-          unzip -q Vyom-final.zip
+          unzip -oq Vyom-final.zip
           ls Vyom
 
       - name: Fix secondary pointer button API and persist source bundle
