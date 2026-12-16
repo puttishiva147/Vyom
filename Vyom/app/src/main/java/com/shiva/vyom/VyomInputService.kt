@@ -171,62 +171,108 @@ class VyomInputService : AccessibilityService() {
         performGlobalAction(GLOBAL_ACTION_HOME)
     }
 
+    /**
+     * Android TV devices frequently have no touchscreen. dispatchGesture() therefore cannot
+     * be the foundation of the remote mouse. Resolve the pointer against the accessibility
+     * tree and invoke the target's semantic click action instead.
+     */
+    private fun nodeAtPointer(): AccessibilityNodeInfo? {
+        val root = rootInActiveWindow ?: return null
+        return deepestNodeAt(root, cx.toInt(), cy.toInt())
+    }
+
+    private fun deepestNodeAt(
+        node: AccessibilityNodeInfo,
+        x: Int,
+        y: Int
+    ): AccessibilityNodeInfo? {
+        if (!node.isVisibleToUser) return null
+        val bounds = Rect()
+        node.getBoundsInScreen(bounds)
+        if (!bounds.contains(x, y)) return null
+
+        var best: AccessibilityNodeInfo? = null
+        for (i in 0 until node.childCount) {
+            val child = node.getChild(i) ?: continue
+            val found = deepestNodeAt(child, x, y)
+            if (found != null) best = found
+        }
+        if (best != null) return best
+        return if (node.isClickable || node.isFocusable || node.isEditable ||
+            node.isScrollable || node.isLongClickable) node else null
+    }
+
     private fun tap(durationMs: Long) {
-        val path = Path().apply {
-            moveTo(cx, cy)
-            lineTo(cx + 1f, cy + 1f)
+        val target = nodeAtPointer()
+        if (target != null) {
+            val clicked = target.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+            if (!clicked) {
+                target.performAction(AccessibilityNodeInfo.ACTION_FOCUS)
+                target.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+            }
+            return
         }
-        dispatch(path, durationMs.coerceAtLeast(45L))
+        // Fallback for apps that expose no accessibility node at the pointer.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            val path = Path().apply { moveTo(cx, cy); lineTo(cx + 1f, cy + 1f) }
+            dispatch(path, 60L)
+        }
     }
 
-    /** Context click is represented by a deliberate long-press gesture on Android touch surfaces. */
     private fun longPress() {
-        val path = Path().apply {
-            moveTo(cx, cy)
-            lineTo(cx + 1f, cy + 1f)
+        val target = nodeAtPointer()
+        if (target != null) {
+            if (!target.performAction(AccessibilityNodeInfo.ACTION_LONG_CLICK)) {
+                target.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+            }
+            return
         }
-        dispatch(path, 850L)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            val path = Path().apply { moveTo(cx, cy); lineTo(cx + 1f, cy + 1f) }
+            dispatch(path, 850L)
+        }
     }
 
-    /** dy is a signed scroll intent from the phone; convert it to a full, reliable TV swipe. */
+    /** Scroll the scrollable accessibility node beneath the pointer, not a simulated touchscreen. */
     private fun scroll(dy: Float) {
-        val dm = resources.displayMetrics
-        val h = dm.heightPixels.toFloat().coerceAtLeast(1f)
-        val w = dm.widthPixels.toFloat().coerceAtLeast(1f)
-        val distance = (kotlin.math.abs(dy) * 3.0f).coerceIn(h * 0.18f, h * 0.42f)
-        val direction = if (dy >= 0f) -1f else 1f
-        val startY = cy.coerceIn(h * 0.25f, h * 0.75f)
-        val endY = (startY + direction * distance).coerceIn(1f, h - 2f)
-        val startX = cx.coerceIn(w * 0.08f, w * 0.92f)
-        val path = Path().apply {
-            moveTo(startX, startY)
-            lineTo(startX, endY)
+        val root = rootInActiveWindow ?: return
+        var node = nodeAtPointer() ?: root
+        val action = if (dy >= 0f) AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
+            else AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
+        while (true) {
+            if (node.isScrollable && node.performAction(action)) return
+            val parent = node.parent ?: break
+            node = parent
         }
-        dispatch(path, 420L)
+        // WebViews sometimes expose the scroll container as a sibling/ancestor of the hit node.
+        val fallback = findScrollable(root)
+        fallback?.performAction(action)
+    }
+
+    private fun findScrollable(node: AccessibilityNodeInfo): AccessibilityNodeInfo? {
+        if (node.isVisibleToUser && node.isScrollable) return node
+        for (i in 0 until node.childCount) {
+            val child = node.getChild(i) ?: continue
+            val found = findScrollable(child)
+            if (found != null) return found
+        }
+        return null
     }
 
     private fun swipe(x1: Float, y1: Float, x2: Float, y2: Float, durationMs: Long) {
-        val path = Path().apply {
-            moveTo(x1, y1)
-            lineTo(x2, y2)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            val path = Path().apply { moveTo(x1, y1); lineTo(x2, y2) }
+            dispatch(path, durationMs)
         }
-        dispatch(path, durationMs)
     }
 
     private fun dispatch(path: Path, durationMs: Long) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return
         try {
             val stroke = GestureDescription.StrokeDescription(path, 0, durationMs)
-            val gesture = GestureDescription.Builder().addStroke(stroke).build()
-            dispatchGesture(gesture, object : GestureResultCallback() {
-                override fun onCompleted(gestureDescription: GestureDescription?) {
-                    super.onCompleted(gestureDescription)
-                }
-                override fun onCancelled(gestureDescription: GestureDescription?) {
-                    super.onCancelled(gestureDescription)
-                }
-            }, main)
-        } catch (e: Exception) {
-            // The service may be interrupted while the TV changes windows.
+            dispatchGesture(GestureDescription.Builder().addStroke(stroke).build(), null, main)
+        } catch (_: Exception) {
+            // No touchscreen or a window transition; semantic accessibility actions are preferred.
         }
     }
 
