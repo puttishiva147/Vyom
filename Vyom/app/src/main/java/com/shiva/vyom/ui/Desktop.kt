@@ -16,6 +16,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -50,6 +51,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -82,13 +84,16 @@ fun DesktopApp(state: DesktopState) {
     ) {
         Box(Modifier.fillMaxSize().focusGroup()) {
             Wallpaper(state)
-            HeroClock(state, Modifier.padding(start = 56.dp, top = 96.dp))
-            SearchHint(state, Modifier.align(Alignment.Center).offset(y = (-10).dp))
-            DesktopIcons(state)
             Column(Modifier.fillMaxSize()) {
                 MenuBar(state)
                 Box(Modifier.fillMaxWidth().height(1.dp).background(Vx.Edge))
-                Box(Modifier.weight(1f))
+                // The desktop owns only the space between the menu bar and dock.
+                // Icons are clipped and clamped inside this area, so they cannot sit behind the dock.
+                BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                    HeroClock(state, Modifier.padding(start = 56.dp, top = 56.dp))
+                    SearchHint(state, Modifier.align(Alignment.Center).offset(y = (-10).dp))
+                    DesktopIcons(state, maxWidth, maxHeight)
+                }
                 Dock(state)
             }
             if (state.launchpadOpen) Launchpad(state)
@@ -243,16 +248,23 @@ private fun SearchHint(state: DesktopState, modifier: Modifier = Modifier) {
 // ------------------------------------------------------------------ desktop icons
 
 @Composable
-private fun DesktopIcons(state: DesktopState) {
-    state.desktop.forEach { item ->
-        key(item.shortcut.id) { DesktopIcon(state, item) }
+private fun DesktopIcons(state: DesktopState, areaWidth: androidx.compose.ui.unit.Dp, areaHeight: androidx.compose.ui.unit.Dp) {
+    val density = LocalDensity.current
+    val maxX = with(density) { (areaWidth - 116.dp).toPx().toInt().coerceAtLeast(0) }
+    val maxY = with(density) { (areaHeight - 132.dp).toPx().toInt().coerceAtLeast(0) }
+    Box(Modifier.fillMaxSize()) {
+        state.desktop.forEach { item ->
+            key(item.shortcut.id) { DesktopIcon(state, item, maxX, maxY) }
+        }
     }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun DesktopIcon(state: DesktopState, item: DesktopItem) {
-    var off by remember(item.x, item.y) { mutableStateOf(IntOffset(item.x, item.y)) }
+private fun DesktopIcon(state: DesktopState, item: DesktopItem, maxX: Int, maxY: Int) {
+    var off by remember(item.x, item.y, maxX, maxY) {
+        mutableStateOf(IntOffset(item.x.coerceIn(0, maxX), item.y.coerceIn(0, maxY)))
+    }
     var menu by remember { mutableStateOf(false) }
     val fb = rememberFeedback(state)
     val focusSource = remember { MutableInteractionSource() }
@@ -260,16 +272,16 @@ private fun DesktopIcon(state: DesktopState, item: DesktopItem) {
     val iconShape = RoundedCornerShape(12.dp)
     Box(
         Modifier
-            .offset { off }
+            .offset { IntOffset(off.x.coerceIn(0, maxX), off.y.coerceIn(0, maxY)) }
             .background(if (focused) Vx.Ghost.copy(alpha = 0.88f) else Color.Transparent, iconShape)
             .border(if (focused) 2.dp else 1.dp, if (focused) Vx.Ember else Color.Transparent, iconShape)
             .width(110.dp)
             .pointerInput(item.shortcut.id) {
                 detectDragGestures(
-                    onDragEnd = { state.moveDesktop(item.shortcut.id, off.x, off.y) }
+                    onDragEnd = { state.moveDesktop(item.shortcut.id, off.x.coerceIn(0, maxX), off.y.coerceIn(0, maxY)) }
                 ) { change, drag ->
                     change.consume()
-                    off = IntOffset(off.x + drag.x.roundToInt(), off.y + drag.y.roundToInt())
+                    off = IntOffset((off.x + drag.x.roundToInt()).coerceIn(0, maxX), (off.y + drag.y.roundToInt()).coerceIn(0, maxY))
                 }
             }
             .combinedClickable(
