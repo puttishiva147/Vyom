@@ -80,7 +80,7 @@ fun MenuBar(state: DesktopState) {
         }
         Box {
             Text(
-                state.activeProfile.replace("_", " ").uppercase(),
+                state.profileDisplayName(state.activeProfile).uppercase(),
                 color = Vx.Ivory,
                 fontSize = 10.sp,
                 fontFamily = FontFamily.Monospace,
@@ -89,8 +89,9 @@ fun MenuBar(state: DesktopState) {
             )
             DropdownMenu(profilesMenu, { profilesMenu = false }) {
                 listOf("branch_1" to "Branch 1", "branch_2" to "Branch 2", "branch_3" to "Branch 3").forEach { (id, label) ->
-                    DropdownMenuItem(text = { Text(if (state.activeProfile == id) "✓  $label" else label) }, onClick = { profilesMenu = false; state.switchProfile(id) })
+                    DropdownMenuItem(text = { Text(if (state.activeProfile == id) "✓  $label" else label) }, onClick = { profilesMenu = false; state.requestProfile(id) })
                 }
+                DropdownMenuItem(text = { Text("Manage / lock profiles") }, onClick = { profilesMenu = false; state.lockCurrentProfile() })
             }
         }
         Spacer(Modifier.weight(1f))
