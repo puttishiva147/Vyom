@@ -255,22 +255,47 @@ class VyomInputService : AccessibilityService() {
     private fun key(k: String) {
         when (k) {
             "backspace" -> backspace()
-            "enter" -> enter()
-            "up", "down", "left", "right", "ok" -> {
-                if (Build.VERSION.SDK_INT >= 33) {
-                    val action = when (k) {
-                        "up" -> GLOBAL_ACTION_DPAD_UP
-                        "down" -> GLOBAL_ACTION_DPAD_DOWN
-                        "left" -> GLOBAL_ACTION_DPAD_LEFT
-                        "right" -> GLOBAL_ACTION_DPAD_RIGHT
-                        else -> GLOBAL_ACTION_DPAD_CENTER
-                    }
-                    performGlobalAction(action)
-                } else {
-                    Toast.makeText(this, "Arrow keys need Android 13+", Toast.LENGTH_SHORT).show()
-                }
+            "enter", "ok" -> {
+                if (k == "enter") enter() else moveAccessibilityFocus(AccessibilityNodeInfo.FOCUS_FORWARD, click = true)
             }
+            "up" -> moveAccessibilityFocus(AccessibilityNodeInfo.FOCUS_UP)
+            "down" -> moveAccessibilityFocus(AccessibilityNodeInfo.FOCUS_DOWN)
+            "left" -> moveAccessibilityFocus(AccessibilityNodeInfo.FOCUS_LEFT)
+            "right" -> moveAccessibilityFocus(AccessibilityNodeInfo.FOCUS_RIGHT)
         }
+    }
+
+    /**
+     * Navigate the active window's accessibility focus tree. Unlike GLOBAL_ACTION_DPAD_*,
+     * this works on Android TV versions before Android 13 as well.
+     */
+    private fun moveAccessibilityFocus(direction: Int, click: Boolean = false) {
+        val root = rootInActiveWindow ?: return
+        val current = root.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY)
+            ?: root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
+        val target = current?.focusSearch(direction)
+            ?: findFocusable(root, direction)
+        if (target != null) {
+            val focused = target.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS) ||
+                target.performAction(AccessibilityNodeInfo.ACTION_FOCUS)
+            if (click && focused) target.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+        } else if (click) {
+            // Keep OK useful when the active window exposes a clickable focused node only.
+            current?.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+        }
+    }
+
+    private fun findFocusable(node: AccessibilityNodeInfo, direction: Int): AccessibilityNodeInfo? {
+        val count = node.childCount
+        if (count == 0) return if (node.isFocusable || node.isClickable) node else null
+        val ordered = if (direction == AccessibilityNodeInfo.FOCUS_UP || direction == AccessibilityNodeInfo.FOCUS_LEFT)
+            (count - 1 downTo 0) else (0 until count)
+        for (index in ordered) {
+            val child = node.getChild(index) ?: continue
+            val found = findFocusable(child, direction)
+            if (found != null) return found
+        }
+        return if (node.isFocusable || node.isClickable) node else null
     }
 
     private fun combo(c: String) {
