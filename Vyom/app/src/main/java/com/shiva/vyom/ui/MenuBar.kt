@@ -2,6 +2,7 @@ package com.shiva.vyom.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -101,6 +102,12 @@ fun MenuBar(state: DesktopState) {
             status.battery?.let { add("BAT $it%") }
             add(clock.uppercase())
         }
+        Text(
+            "⌁  ◔  ᛒ",
+            color = Vx.Ivory,
+            fontSize = 15.sp,
+            modifier = Modifier.clickable { state.quickSettingsOpen = true }.focusable().padding(horizontal = 10.dp)
+        )
         Text(
             parts.joinToString("    "),
             color = Vx.Dim,
