@@ -6,6 +6,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.Rect
 import android.graphics.PixelFormat
 import android.os.Build
 import android.os.Bundle
@@ -273,29 +274,78 @@ class VyomInputService : AccessibilityService() {
         val root = rootInActiveWindow ?: return
         val current = root.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY)
             ?: root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
-        val target = current?.focusSearch(direction)
-            ?: findFocusable(root, direction)
+        val target = findDirectionalTarget(root, current, direction)
         if (target != null) {
-            val focused = target.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS) ||
-                target.performAction(AccessibilityNodeInfo.ACTION_FOCUS)
+            val focused = target.performAction(AccessibilityNodeInfo.ACTION_FOCUS) ||
+                target.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)
             if (click && focused) target.performAction(AccessibilityNodeInfo.ACTION_CLICK)
-        } else if (click) {
-            // Keep OK useful when the active window exposes a clickable focused node only.
-            current?.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+            return
         }
+
+        // Web pages often expose a scrollable container rather than another focusable item.
+        val scrollAction = when (direction) {
+            View.FOCUS_DOWN, View.FOCUS_RIGHT -> AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
+            View.FOCUS_UP, View.FOCUS_LEFT -> AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
+            else -> AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
+        }
+        var node: AccessibilityNodeInfo? = current ?: root
+        while (node != null) {
+            if (node.isScrollable && node.performAction(scrollAction)) return
+            node = node.parent
+        }
+        if (click) current?.performAction(AccessibilityNodeInfo.ACTION_CLICK)
     }
 
-    private fun findFocusable(node: AccessibilityNodeInfo, direction: Int): AccessibilityNodeInfo? {
-        val count = node.childCount
-        if (count == 0) return if (node.isFocusable || node.isClickable) node else null
-        val ordered = if (direction == View.FOCUS_UP || direction == View.FOCUS_LEFT)
-            (count - 1 downTo 0) else (0 until count)
-        for (index in ordered) {
-            val child = node.getChild(index) ?: continue
-            val found = findFocusable(child, direction)
-            if (found != null) return found
+    /** Select the nearest focusable item in the requested geometric direction. */
+    private fun findDirectionalTarget(
+        root: AccessibilityNodeInfo,
+        current: AccessibilityNodeInfo?,
+        direction: Int
+    ): AccessibilityNodeInfo? {
+        val origin = Rect()
+        current?.getBoundsInScreen(origin)
+        val hasOrigin = current != null && !origin.isEmpty
+        var best: AccessibilityNodeInfo? = null
+        var bestScore = Float.MAX_VALUE
+
+        fun visit(node: AccessibilityNodeInfo) {
+            val rect = Rect()
+            node.getBoundsInScreen(rect)
+            val eligible = node.isVisibleToUser && rect.width() > 0 && rect.height() > 0 &&
+                (node.isFocusable || node.isClickable || node.isCheckable || node.isEditable)
+            if (eligible && node != current) {
+                if (!hasOrigin) {
+                    if (best == null) best = node
+                } else {
+                    val ox = origin.exactCenterX()
+                    val oy = origin.exactCenterY()
+                    val tx = rect.exactCenterX()
+                    val ty = rect.exactCenterY()
+                    val primary: Float
+                    val cross: Float
+                    val valid: Boolean
+                    when (direction) {
+                        View.FOCUS_UP -> { primary = oy - ty; cross = kotlin.math.abs(ox - tx); valid = ty < oy - 2f }
+                        View.FOCUS_DOWN -> { primary = ty - oy; cross = kotlin.math.abs(ox - tx); valid = ty > oy + 2f }
+                        View.FOCUS_LEFT -> { primary = ox - tx; cross = kotlin.math.abs(oy - ty); valid = tx < ox - 2f }
+                        else -> { primary = tx - ox; cross = kotlin.math.abs(oy - ty); valid = tx > ox + 2f }
+                    }
+                    if (valid) {
+                        val score = primary + cross * 1.8f + (cross * cross / (primary + 1f)) * 0.15f
+                        if (score < bestScore) {
+                            bestScore = score
+                            best = node
+                        }
+                    }
+                }
+            }
+            for (i in 0 until node.childCount) {
+                val child = node.getChild(i) ?: continue
+                visit(child)
+            }
         }
-        return if (node.isFocusable || node.isClickable) node else null
+        visit(root)
+        return best
     }
 
     private fun combo(c: String) {
