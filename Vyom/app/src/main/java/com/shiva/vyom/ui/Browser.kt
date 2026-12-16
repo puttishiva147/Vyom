@@ -7,6 +7,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -167,7 +169,7 @@ private fun TabStrip(b: BrowserState) {
 private fun Toolbar(b: BrowserState, onHome: () -> Unit, onPin: () -> Unit, pointerMode: Boolean, onPointerMode: (Boolean) -> Unit, onKeyboard: () -> Unit) {
     val tab = b.current
     Row(
-        Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 14.dp),
+        Modifier.fillMaxWidth().height(60.dp).horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         DotIconButton("back", 24.dp, enabled = tab?.canBack == true) { b.back() }
@@ -176,7 +178,7 @@ private fun Toolbar(b: BrowserState, onHome: () -> Unit, onPin: () -> Unit, poin
         Spacer(Modifier.width(10.dp))
         DotIconButton("reload", 24.dp) { b.reload() }
         Spacer(Modifier.width(16.dp))
-        Address(b, Modifier.weight(1f))
+        Address(b, Modifier.width(320.dp))
         Spacer(Modifier.width(12.dp))
         Row(
             Modifier.background(Vx.Panel, RoundedCornerShape(10.dp))
@@ -242,16 +244,22 @@ private fun Address(b: BrowserState, modifier: Modifier) {
 @Composable
 private fun DotIconButton(name: String, size: Dp, enabled: Boolean = true, onClick: () -> Unit) {
     val rows = remember(name) { DotIcons.get(name) }
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
     val color = if (enabled) Vx.Ivory else Color(0xFF3A3A40)
-    Canvas(
+    Box(
         Modifier
-            .clickable(enabled = enabled) { onClick() }
-            .focusable(enabled = enabled)
-            .padding(4.dp)
-            .size(size)
+            .size((size + 18.dp).coerceAtLeast(44.dp))
+            .background(if (focused) Vx.Ghost else Color.Transparent, RoundedCornerShape(9.dp))
+            .border(if (focused) 2.dp else 1.dp, if (focused) Vx.Ember else Color.Transparent, RoundedCornerShape(9.dp))
+            .clickable(interactionSource = interaction, indication = null, enabled = enabled) { onClick() }
+            .focusable(interactionSource = interaction, enabled = enabled),
+        contentAlignment = Alignment.Center
     ) {
-        val pitch = this.size.minDimension / 9f
-        drawMatrix(rows, Offset.Zero, pitch, pitch * 0.30f, on = color, ghost = null)
+        Canvas(Modifier.size(size)) {
+            val pitch = this.size.minDimension / 9f
+            drawMatrix(rows, Offset.Zero, pitch, pitch * 0.30f, on = color, ghost = null)
+        }
     }
 }
 
