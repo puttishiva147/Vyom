@@ -24,6 +24,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.foundation.focusGroup
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
@@ -80,12 +86,15 @@ fun QuickSettingsPanel(state: DesktopState, onClose: () -> Unit) {
     val ctx = LocalContext.current
     val status by produceState(readQuickStatus(ctx)) { while (true) { value = readQuickStatus(ctx); delay(3000) } }
     var volume by remember(status.volume) { mutableIntStateOf(status.volume) }
+    val firstTileFocus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { firstTileFocus.requestFocus() }
     Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable { onClose() }, contentAlignment = Alignment.TopEnd) {
         Column(
             Modifier.fillMaxHeight().width(390.dp).padding(top = 44.dp, end = 18.dp, bottom = 18.dp)
                 .background(Color(0xFF15151B), RoundedCornerShape(24.dp))
                 .clickable { /* Consume panel taps so they do not dismiss the scrim. */ }
-                .border(1.dp, Color(0xFF34343D), RoundedCornerShape(24.dp)).padding(22.dp),
+                .border(1.dp, Color(0xFF34343D), RoundedCornerShape(24.dp))
+                .verticalScroll(rememberScrollState()).focusGroup().padding(22.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -96,7 +105,7 @@ fun QuickSettingsPanel(state: DesktopState, onClose: () -> Unit) {
                 QuickAction("CLOSE", "×", onClose)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                QuickTile("Wi-Fi", if (status.wifi) "Connected" else "Not connected", "◔", status.wifi) { openSystemPage(ctx, Settings.ACTION_WIFI_SETTINGS) }
+                QuickTile("Wi-Fi", if (status.wifi) "Connected" else "Not connected", "◔", status.wifi, Modifier.focusRequester(firstTileFocus)) { openSystemPage(ctx, Settings.ACTION_WIFI_SETTINGS) }
                 QuickTile("Bluetooth", when(status.bluetooth) { true -> "On"; false -> "Off"; null -> "Unavailable" }, "ᛒ", status.bluetooth == true) { openSystemPage(ctx, Settings.ACTION_BLUETOOTH_SETTINGS) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -131,11 +140,11 @@ fun QuickSettingsPanel(state: DesktopState, onClose: () -> Unit) {
 }
 
 @Composable
-private fun RowScope.QuickTile(title: String, subtitle: String, glyph: String, active: Boolean, onClick: () -> Unit) {
+private fun RowScope.QuickTile(title: String, subtitle: String, glyph: String, active: Boolean, extraModifier: Modifier = Modifier, onClick: () -> Unit) {
     val interactions = remember { MutableInteractionSource() }
     val focused by interactions.collectIsFocusedAsState()
     val tileShape = RoundedCornerShape(16.dp)
-    Column(Modifier.weight(1f)
+    Column(Modifier.weight(1f).then(extraModifier)
         .background(if (active) Color(0xFF3A3028) else Color(0xFF202027), tileShape)
         .border(if (focused) 2.dp else 1.dp, if (focused) Color(0xFFFFB36B) else if (active) Color(0xFFB47A45) else Color(0xFF303039), tileShape)
         .clickable(interactionSource = interactions, indication = null) { onClick() }
