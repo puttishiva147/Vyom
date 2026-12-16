@@ -53,6 +53,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
@@ -208,11 +209,18 @@ fun Launchpad(state: DesktopState) {
                 ) {
                     items(visibleApps, key = { it.id }) { app ->
                         var menu by remember { mutableStateOf(false) }
+                        val appFocus = remember(app.id) { MutableInteractionSource() }
+                        val appFocused by appFocus.collectIsFocusedAsState()
                         Column(
-                            Modifier.fillMaxWidth().combinedClickable(
-                                onClick = { fb.tap(); state.open(app) },
-                                onLongClick = { fb.heavy(); menu = true }
-                            ).secondaryClick { menu = true }.padding(6.dp),
+                            Modifier.fillMaxWidth()
+                                .background(if (appFocused) Vx.Ghost else Color.Transparent, RoundedCornerShape(12.dp))
+                                .border(if (appFocused) 2.dp else 1.dp, if (appFocused) Vx.Ember else Color.Transparent, RoundedCornerShape(12.dp))
+                                .combinedClickable(
+                                    interactionSource = appFocus,
+                                    indication = null,
+                                    onClick = { fb.tap(); state.open(app) },
+                                    onLongClick = { fb.heavy(); menu = true }
+                                ).focusable(interactionSource = appFocus).secondaryClick { menu = true }.padding(6.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Box(Modifier.size(76.dp).background(Vx.Ghost, RoundedCornerShape(18.dp)).border(1.dp, Vx.Edge, RoundedCornerShape(18.dp)), contentAlignment = Alignment.Center) {
