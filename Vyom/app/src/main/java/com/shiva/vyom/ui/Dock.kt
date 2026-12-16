@@ -10,6 +10,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -71,6 +73,7 @@ fun Dock(state: DesktopState) {
         val shape = RoundedCornerShape(30.dp)
         Row(
             Modifier
+                .horizontalScroll(rememberScrollState())
                 .background(Vx.Panel, shape)
                 .border(1.dp, Vx.Edge, shape)
                 .padding(horizontal = 16.dp, vertical = 10.dp),
