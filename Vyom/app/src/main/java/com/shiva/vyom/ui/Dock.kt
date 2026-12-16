@@ -76,6 +76,7 @@ fun Dock(state: DesktopState) {
         Row(
             Modifier
                 .horizontalScroll(rememberScrollState())
+                .focusGroup()
                 .background(Vx.Panel, shape)
                 .border(1.dp, Vx.Edge, shape)
                 .padding(horizontal = 16.dp, vertical = 10.dp),
@@ -142,13 +143,13 @@ private fun DockIcon(state: DesktopState, s: Shortcut, isLaunchpad: Boolean) {
                         transformOrigin = TransformOrigin(0.5f, 1f)
                     }
                     .hoverable(src)
-                    .focusable(interactionSource = src)
                     .combinedClickable(
                         interactionSource = src,
                         indication = null,
                         onClick = { activate() },
                         onLongClick = { if (!isLaunchpad) { fb.heavy(); menu = true } }
                     )
+                    .focusable(interactionSource = src)
                     .secondaryClick { if (!isLaunchpad) menu = true }
             )
             DropdownMenu(menu, { menu = false }) {
