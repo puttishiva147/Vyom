@@ -37,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -138,6 +139,7 @@ private fun TabStrip(b: BrowserState) {
                     .background(if (sel) Vx.Panel else Color.Transparent, shape)
                     .border(1.dp, if (sel) Vx.Edge else Color.Transparent, shape)
                     .clickable { b.active = i }
+                    .focusable()
                     .padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -180,6 +182,7 @@ private fun Toolbar(b: BrowserState, onHome: () -> Unit, onPin: () -> Unit, poin
             Modifier.background(Vx.Panel, RoundedCornerShape(10.dp))
                 .border(1.dp, Vx.Edge, RoundedCornerShape(10.dp))
                 .clickable { onPin() }
+                .focusable()
                 .padding(horizontal = 12.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -196,8 +199,8 @@ private fun Toolbar(b: BrowserState, onHome: () -> Unit, onPin: () -> Unit, poin
         Spacer(Modifier.width(16.dp))
         DotIconButton("home", 24.dp) { onHome() }
         Text(if (pointerMode) "POINTER ON" else "POINTER", color = if (pointerMode) Vx.Ember else Vx.Dim, fontSize = 9.sp,
-            modifier = Modifier.clickable { onPointerMode(!pointerMode) }.padding(horizontal = 6.dp, vertical = 10.dp))
-        Text("KEYS", color = Vx.Ivory, fontSize = 9.sp, modifier = Modifier.clickable { onKeyboard() }.padding(horizontal = 6.dp, vertical = 10.dp))
+            modifier = Modifier.clickable { onPointerMode(!pointerMode) }.focusable().padding(horizontal = 6.dp, vertical = 10.dp))
+        Text("KEYS", color = Vx.Ivory, fontSize = 9.sp, modifier = Modifier.clickable { onKeyboard() }.focusable().padding(horizontal = 6.dp, vertical = 10.dp))
     }
 }
 
@@ -230,7 +233,7 @@ private fun Address(b: BrowserState, modifier: Modifier) {
                 cursorBrush = SolidColor(Vx.Ivory),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go, keyboardType = KeyboardType.Uri),
                 keyboardActions = KeyboardActions(onGo = { b.go(text) }),
-                modifier = Modifier.fillMaxWidth().focusRequester(focus)
+                modifier = Modifier.fillMaxWidth().focusRequester(focus).focusable()
             )
         }
     }
@@ -243,6 +246,7 @@ private fun DotIconButton(name: String, size: Dp, enabled: Boolean = true, onCli
     Canvas(
         Modifier
             .clickable(enabled = enabled) { onClick() }
+            .focusable(enabled = enabled)
             .padding(4.dp)
             .size(size)
     ) {
@@ -287,21 +291,21 @@ private fun BrowserRemoteKeyboard(onText: (String) -> Unit, onBackspace: () -> U
         verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text("ON-SCREEN KEYBOARD", color = Vx.Ivory, fontSize = 10.sp, modifier = Modifier.weight(1f))
-            Text("CLOSE", color = Vx.Ember, fontSize = 10.sp, modifier = Modifier.clickable { onClose() }.padding(8.dp))
+            Text("CLOSE", color = Vx.Ember, fontSize = 10.sp, modifier = Modifier.clickable { onClose() }.focusable().padding(8.dp))
         }
         listOf("1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm").forEach { line ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)) {
                 line.forEach { ch ->
-                    Box(Modifier.weight(1f).background(Vx.Graphite, RoundedCornerShape(6.dp)).clickable { onText(ch.toString()) }.padding(vertical = 9.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.weight(1f).background(Vx.Graphite, RoundedCornerShape(6.dp)).clickable { onText(ch.toString()) }.focusable().padding(vertical = 9.dp), contentAlignment = Alignment.Center) {
                         Text(ch.toString(), color = Vx.Ivory, fontSize = 13.sp)
                     }
                 }
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
-            Text("SPACE", color = Vx.Ivory, modifier = Modifier.weight(1f).background(Vx.Graphite, RoundedCornerShape(6.dp)).clickable { onText(" ") }.padding(10.dp))
-            Text("⌫", color = Vx.Ivory, modifier = Modifier.background(Vx.Graphite, RoundedCornerShape(6.dp)).clickable { onBackspace() }.padding(10.dp))
-            Text("ENTER", color = Vx.Ember, modifier = Modifier.background(Vx.Graphite, RoundedCornerShape(6.dp)).clickable { onEnter() }.padding(10.dp))
+            Text("SPACE", color = Vx.Ivory, modifier = Modifier.weight(1f).background(Vx.Graphite, RoundedCornerShape(6.dp)).clickable { onText(" ") }.focusable().padding(10.dp))
+            Text("⌫", color = Vx.Ivory, modifier = Modifier.background(Vx.Graphite, RoundedCornerShape(6.dp)).clickable { onBackspace() }.focusable().padding(10.dp))
+            Text("ENTER", color = Vx.Ember, modifier = Modifier.background(Vx.Graphite, RoundedCornerShape(6.dp)).clickable { onEnter() }.focusable().padding(10.dp))
         }
     }
 }
