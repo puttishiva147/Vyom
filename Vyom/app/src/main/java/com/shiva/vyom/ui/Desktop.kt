@@ -11,6 +11,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -79,7 +80,7 @@ fun DesktopApp(state: DesktopState) {
             onSurface = Vx.Ivory
         )
     ) {
-        Box(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize().focusGroup()) {
             Wallpaper(state)
             HeroClock(state, Modifier.padding(start = 56.dp, top = 96.dp))
             SearchHint(state, Modifier.align(Alignment.Center).offset(y = (-10).dp))
@@ -220,7 +221,8 @@ private fun SearchHint(state: DesktopState, modifier: Modifier = Modifier) {
             .height(58.dp)
             .background(Vx.Panel, shape)
             .border(1.dp, Vx.Edge, shape)
-            .clickable { fb.tap(); state.toggleSpotlight() }
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { fb.tap(); state.toggleSpotlight() }
+            .focusable()
             .padding(horizontal = 24.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
