@@ -96,7 +96,7 @@ fun DesktopApp(state: DesktopState) {
             if (state.pairOpen) PairPhone(state)
             if (state.devKitOpen) DevKit(state)
             if (showSplash) Splash { showSplash = false }
-            if (state.profileGateOpen) ProfileGate(state)
+            if (state.profileGateOpen && !showSplash) ProfileGate(state)
         }
     }
 }
