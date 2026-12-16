@@ -3,7 +3,6 @@ package com.shiva.vyom.data
 import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
-import java.security.MessageDigest
 
 class Prefs(ctx: Context) {
     private val sp = ctx.getSharedPreferences("vyom", Context.MODE_PRIVATE)
@@ -23,28 +22,6 @@ class Prefs(ctx: Context) {
         val PROFILE_IDS = listOf("branch_1", "branch_2", "branch_3")
         val PROFILE_NAMES = listOf("Branch 1", "Branch 2", "Branch 3")
     }
-
-    fun profileName(id: String): String {
-        if (id !in PROFILE_IDS) return "Branch"
-        return string("profile_name_$id", PROFILE_NAMES[PROFILE_IDS.indexOf(id)])
-    }
-
-    fun setProfileName(id: String, name: String) {
-        if (id in PROFILE_IDS) sp.edit().putString("profile_name_$id", name.trim().take(24)).apply()
-    }
-
-    private fun pinDigest(pin: String): String = MessageDigest.getInstance("SHA-256").digest(pin.toByteArray()).joinToString("") { "%02x".format(it) }
-
-    fun hasProfilePin(id: String): Boolean = id in PROFILE_IDS && !string("profile_pin_$id", "").isBlank()
-
-    fun setProfilePin(id: String, pin: String) {
-        if (id !in PROFILE_IDS) return
-        val e = sp.edit()
-        if (pin.isBlank()) e.remove("profile_pin_$id") else e.putString("profile_pin_$id", pinDigest(pin))
-        e.apply()
-    }
-
-    fun verifyProfilePin(id: String, pin: String): Boolean = id in PROFILE_IDS && hasProfilePin(id) && string("profile_pin_$id", "") == pinDigest(pin)
 
     var performanceMode: Boolean
         get() = bool(scoped("perf"), false)
