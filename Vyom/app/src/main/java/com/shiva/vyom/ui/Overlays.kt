@@ -101,7 +101,7 @@ fun Spotlight(state: DesktopState) {
             Modifier
                 .align(Alignment.TopCenter)
                 .padding(top = 120.dp)
-                .width(580.dp)
+                .fillMaxWidth(0.94f)
                 .popIn(state)
                 .background(Vx.Panel, RoundedCornerShape(18.dp))
                 .border(1.dp, Vx.Edge, RoundedCornerShape(18.dp))
@@ -172,7 +172,7 @@ fun Launchpad(state: DesktopState) {
             .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) { state.launchpadOpen = false }
     ) {
         Column(
-            Modifier.fillMaxSize().padding(horizontal = 48.dp, vertical = 34.dp)
+            Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 16.dp)
                 .background(Vx.Panel, RoundedCornerShape(20.dp)).border(1.dp, Vx.Edge, RoundedCornerShape(20.dp))
                 .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) {}
                 .padding(22.dp)
@@ -262,7 +262,7 @@ fun SettingsPanel(state: DesktopState) {
                     OutlinedButton(onClick = { state.settingsOpen = false }) { Text("Close") }
                 }
                 Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Column(Modifier.width(142.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Column(Modifier.width(92.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         sections.forEach { item ->
                             val selected = section == item
                             Text(
@@ -353,7 +353,7 @@ fun TvModeHelp(state: DesktopState) {
         onDismissRequest = { state.tvHelpOpen = false },
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        Surface(shape = RoundedCornerShape(20.dp), color = Vx.Panel, modifier = Modifier.width(620.dp).popIn(state)) {
+        Surface(shape = RoundedCornerShape(20.dp), color = Vx.Panel, modifier = Modifier.fillMaxWidth(0.94f).popIn(state)) {
             Column(
                 Modifier.verticalScroll(rememberScrollState()).padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -402,7 +402,7 @@ fun FolderDialog(state: DesktopState) {
         onDismissRequest = { state.folderOpenId = null },
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        Surface(shape = RoundedCornerShape(20.dp), color = Vx.Panel, modifier = Modifier.width(560.dp).popIn(state)) {
+        Surface(shape = RoundedCornerShape(20.dp), color = Vx.Panel, modifier = Modifier.fillMaxWidth(0.94f).popIn(state)) {
             Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(name.uppercase(), color = Vx.Ivory, fontSize = 16.sp, fontFamily = FontFamily.Monospace, letterSpacing = 3.sp)
                 if (state.folderItems.isEmpty()) {
