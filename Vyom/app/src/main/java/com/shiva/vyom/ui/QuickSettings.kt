@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.focus.FocusRequester
@@ -90,7 +91,7 @@ fun QuickSettingsPanel(state: DesktopState, onClose: () -> Unit) {
     LaunchedEffect(Unit) { firstTileFocus.requestFocus() }
     Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable { onClose() }, contentAlignment = Alignment.TopEnd) {
         Column(
-            Modifier.fillMaxHeight().width(390.dp).padding(top = 44.dp, end = 18.dp, bottom = 18.dp)
+            Modifier.fillMaxHeight().fillMaxWidth(0.92f).widthIn(max = 390.dp).padding(top = 44.dp, end = 18.dp, bottom = 18.dp)
                 .background(Color(0xFF15151B), RoundedCornerShape(24.dp))
                 .clickable { /* Consume panel taps so they do not dismiss the scrim. */ }
                 .border(1.dp, Color(0xFF34343D), RoundedCornerShape(24.dp))
