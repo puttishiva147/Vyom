@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -22,6 +23,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -52,7 +54,7 @@ private val launchpadShortcut = Shortcut("launchpad", "Launchpad", glyph = "grid
 @Composable
 fun Dock(state: DesktopState) {
     Column(
-        Modifier.fillMaxWidth().padding(bottom = 14.dp),
+        Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(Modifier.height(40.dp), contentAlignment = Alignment.BottomCenter) {
@@ -140,6 +142,7 @@ private fun DockIcon(state: DesktopState, s: Shortcut, isLaunchpad: Boolean) {
                         transformOrigin = TransformOrigin(0.5f, 1f)
                     }
                     .hoverable(src)
+                    .focusable(interactionSource = src)
                     .combinedClickable(
                         interactionSource = src,
                         indication = null,
