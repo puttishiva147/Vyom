@@ -256,12 +256,12 @@ class VyomInputService : AccessibilityService() {
         when (k) {
             "backspace" -> backspace()
             "enter", "ok" -> {
-                if (k == "enter") enter() else moveAccessibilityFocus(AccessibilityNodeInfo.FOCUS_FORWARD, click = true)
+                if (k == "enter") enter() else moveAccessibilityFocus(View.FOCUS_FORWARD, click = true)
             }
-            "up" -> moveAccessibilityFocus(AccessibilityNodeInfo.FOCUS_UP)
-            "down" -> moveAccessibilityFocus(AccessibilityNodeInfo.FOCUS_DOWN)
-            "left" -> moveAccessibilityFocus(AccessibilityNodeInfo.FOCUS_LEFT)
-            "right" -> moveAccessibilityFocus(AccessibilityNodeInfo.FOCUS_RIGHT)
+            "up" -> moveAccessibilityFocus(View.FOCUS_UP)
+            "down" -> moveAccessibilityFocus(View.FOCUS_DOWN)
+            "left" -> moveAccessibilityFocus(View.FOCUS_LEFT)
+            "right" -> moveAccessibilityFocus(View.FOCUS_RIGHT)
         }
     }
 
