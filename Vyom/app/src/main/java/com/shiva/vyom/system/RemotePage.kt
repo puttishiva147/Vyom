@@ -4,152 +4,95 @@ package com.shiva.vyom.system
 object RemotePage {
     val HTML = """
 <!doctype html>
-<html><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Vyom Remote</title>
+<meta name="theme-color" content="#0b0b0e">
+<title>VYOM Remote</title>
 <style>
+:root{color-scheme:dark;--bg:#0b0b0e;--panel:#141419;--panel2:#1b1b22;--line:#303039;--fg:#f2f0ec;--muted:#92919b;--hot:#ff6248}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#0B0B0C;color:#EDEDEA;font-family:ui-monospace,Menlo,Consolas,monospace;overscroll-behavior:none}
-body{display:flex;flex-direction:column;background-image:radial-gradient(#1B1B1F 1.2px,transparent 1.4px);background-size:22px 22px}
-header{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #2A2A2F;font-size:12px;letter-spacing:.2em}
-#dot{width:9px;height:9px;border-radius:50%;background:#5A5A60}
-#dot.on{background:#FF4D2E}
-#st{margin-left:auto;color:#808086;letter-spacing:.06em;font-size:11px;text-align:right}
-nav{display:flex;border-bottom:1px solid #2A2A2F}
-nav button{flex:1;background:none;border:0;color:#808086;padding:14px 0;font:inherit;font-size:12px;letter-spacing:.2em}
-nav button.on{color:#EDEDEA;box-shadow:inset 0 -2px #FF4D2E}
-main{flex:1;display:flex;flex-direction:column;padding:14px;min-height:0}
-.tab{display:none;flex:1;flex-direction:column;gap:10px;min-height:0;overflow:auto}
-.tab.on{display:flex}
-#pad{flex:1;min-height:180px;border:1px solid #2A2A2F;border-radius:20px;background:#111113;display:flex;align-items:center;justify-content:center;color:#3A3A40;font-size:12px;letter-spacing:.3em;user-select:none;-webkit-user-select:none;touch-action:none}
-.row{display:flex;gap:10px}
-.btn{flex:1;background:#111113;border:1px solid #2A2A2F;border-radius:14px;color:#EDEDEA;padding:15px 4px;font:inherit;font-size:11px;letter-spacing:.12em;text-align:center}
-.btn:active{border-color:#FF4D2E}
-.btn.on{border-color:#FF4D2E;color:#FF4D2E}
-textarea{width:100%;height:92px;background:#111113;border:1px solid #2A2A2F;border-radius:14px;color:#EDEDEA;font:inherit;font-size:18px;padding:14px;outline:0;resize:none}
-textarea:focus{border-color:#FF4D2E}
-h3{margin:10px 0 0;color:#808086;font-weight:400;font-size:11px;letter-spacing:.24em}
-#msg{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#111113;border:1px solid #2A2A2F;border-radius:12px;padding:10px 16px;font-size:12px;letter-spacing:.08em;display:none;max-width:90vw}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--fg);font-family:Inter,system-ui,Arial,sans-serif}
+body{display:flex;flex-direction:column;max-width:760px;margin:auto;background:radial-gradient(circle at 50% 0,#202027 0,transparent 42%),var(--bg)}
+header{height:62px;flex:none;display:flex;align-items:center;padding:0 18px;border-bottom:1px solid var(--line);gap:11px}
+.brand{font-size:15px;font-weight:800;letter-spacing:.18em}.brand small{display:block;font-size:9px;color:var(--muted);letter-spacing:.22em;font-weight:500;margin-top:3px}
+#dot{width:9px;height:9px;border-radius:50%;background:#777}#dot.on{background:#49d18d;box-shadow:0 0 12px #49d18d66}
+#st{margin-left:auto;font-size:11px;color:var(--muted);max-width:48%;text-align:right}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:10px 12px;border-bottom:1px solid var(--line)}
+nav button,.btn{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:12px;font:600 12px system-ui;letter-spacing:.08em;padding:13px 8px;touch-action:manipulation}
+nav button.on{background:#30201e;border-color:var(--hot);color:#fff}
+main{flex:1;min-height:0;padding:14px;display:flex}
+.tab{display:none;flex:1;min-height:0;flex-direction:column;gap:12px}.tab.on{display:flex}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px}
+.kicker{font-size:10px;color:var(--muted);letter-spacing:.2em;font-weight:700;margin:0 0 10px}
+#surface{flex:1;min-height:160px;border:1px solid #3b3b46;border-radius:22px;background:linear-gradient(145deg,#1b1b23,#111116);display:flex;align-items:center;justify-content:center;position:relative;touch-action:none;user-select:none;color:#85838f;font-size:12px;letter-spacing:.18em}
+#surface:after{content:"";position:absolute;inset:12px;border:1px dashed #383842;border-radius:15px;pointer-events:none}
+#surface.active{border-color:var(--hot);background:#201816}
+.hint{font-size:11px;color:var(--muted);text-align:center;line-height:1.5}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.btn{color:var(--fg);background:var(--panel2);min-height:48px}
+.btn:active,.btn.pressed{border-color:var(--hot);background:#33201d}
+.btn.primary{border-color:#874537;color:#fff;background:#321f1c}
+.dpad{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,minmax(54px,1fr));gap:8px;max-width:300px;width:100%;margin:auto}
+.dpad .btn{font-size:19px;padding:0}.dpad .ok{border-radius:50%;background:#33201d;border-color:var(--hot);font-size:13px;font-weight:800}
+textarea{width:100%;min-height:120px;flex:1;resize:none;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;color:var(--fg);font:16px system-ui;outline:none}
+textarea:focus{border-color:var(--hot)}
+.row{display:flex;gap:9px}.row>*{flex:1}
+#msg{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);padding:11px 16px;background:#29242a;border:1px solid var(--line);border-radius:12px;font-size:12px;display:none;z-index:5;max-width:90vw}
+@media(max-height:620px){header{height:52px}nav{padding:7px 10px}main{padding:9px}.tab{gap:8px}#surface{min-height:110px}.btn{min-height:42px}}
 </style></head><body>
-<header><div id="dot"></div><div>VYOM REMOTE</div><div id="st">connecting</div></header>
-<nav><button data-t="pad" class="on">PAD</button><button data-t="keys">KEYS</button><button data-t="more">MORE</button></nav>
+<header><div id="dot"></div><div class="brand">VYOM<small>UNIVERSAL REMOTE</small></div><div id="st">Connecting…</div></header>
+<nav><button class="on" data-tab="mouse">MOUSE</button><button data-tab="remote">REMOTE</button><button data-tab="keyboard">KEYBOARD</button></nav>
 <main>
-<section class="tab on" id="pad-t">
-  <div id="pad">TOUCHPAD</div>
-  <div class="row"><button class="btn" id="click">CLICK</button><button class="btn" id="long">LONG PRESS</button><button class="btn" id="drag">DRAG: OFF</button></div>
-  <div class="row"><button class="btn" data-g="back">BACK</button><button class="btn" data-g="home">HOME</button><button class="btn" data-g="recents">RECENTS</button></div>
+<section class="tab on" id="mouse">
+ <div id="surface">TOUCH & MOVE</div>
+ <div class="hint">Move your finger to move the TV pointer · Tap once to click · Hold to right-click</div>
+ <div class="grid2"><button class="btn primary" id="leftClick">LEFT CLICK</button><button class="btn" id="rightClick">RIGHT CLICK</button></div>
+ <div class="grid2"><button class="btn" id="scrollUp">SCROLL UP</button><button class="btn" id="scrollDown">SCROLL DOWN</button></div>
 </section>
-<section class="tab" id="keys-t">
-  <textarea id="ta" placeholder="type here, text goes to the TV" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
-  <div class="row"><button class="btn" data-k="enter">ENTER</button><button class="btn" data-k="backspace">BACKSPACE</button></div>
-  <h3>ARROWS & SELECT</h3>
-  <div class="row"><button class="btn" data-k="left">LEFT</button><button class="btn" data-k="up">UP</button><button class="btn" data-k="down">DOWN</button><button class="btn" data-k="right">RIGHT</button></div>
-  <div class="row"><button class="btn" data-k="ok">OK / SELECT</button></div>
+<section class="tab" id="remote">
+ <div class="card"><p class="kicker">NAVIGATION</p><div class="dpad">
+  <span></span><button class="btn" data-key="up">▲</button><span></span>
+  <button class="btn" data-key="left">◀</button><button class="btn ok" data-key="ok">OK</button><button class="btn" data-key="right">▶</button>
+  <span></span><button class="btn" data-key="down">▼</button><span></span>
+ </div></div>
+ <div class="grid3"><button class="btn" data-global="back">BACK</button><button class="btn" data-global="home">HOME</button><button class="btn" data-global="recents">RECENTS</button></div>
+ <div class="grid3"><button class="btn" data-vol="down">VOL −</button><button class="btn" data-vol="mute">MUTE</button><button class="btn" data-vol="up">VOL +</button></div>
+ <div class="grid2"><button class="btn" data-global="notifications">NOTIFICATIONS</button><button class="btn" data-global="power">POWER</button></div>
 </section>
-<section class="tab" id="more-t">
-  <h3>EDIT</h3>
-  <div class="row"><button class="btn" data-c="copy">COPY</button><button class="btn" data-c="paste">PASTE</button><button class="btn" data-c="cut">CUT</button><button class="btn" data-c="all">SELECT ALL</button></div>
-  <h3>VYOM</h3>
-  <div class="row"><button class="btn" data-a="spotlight">SPOTLIGHT</button><button class="btn" data-a="terminal">TERMINAL</button></div>
-  <h3>SYSTEM</h3>
-  <div class="row"><button class="btn" data-g="notifications">NOTIFICATIONS</button><button class="btn" data-g="power">POWER MENU</button></div>
-  <div class="row"><button class="btn" data-g="lock">LOCK</button><button class="btn" data-g="screenshot">SCREENSHOT</button></div>
-  <h3>VOLUME</h3>
-  <div class="row"><button class="btn" data-v="down">VOL -</button><button class="btn" data-v="mute">MUTE</button><button class="btn" data-v="up">VOL +</button></div>
+<section class="tab" id="keyboard">
+ <div class="hint">Tap the text field, type normally on your phone, then send it to the focused TV app.</div>
+ <textarea id="textInput" placeholder="Type here…" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+ <div class="grid2"><button class="btn primary" id="sendText">SEND TEXT</button><button class="btn" data-key="enter">ENTER</button></div>
+ <div class="grid3"><button class="btn" data-key="backspace">⌫</button><button class="btn" data-combo="all">SELECT ALL</button><button class="btn" data-combo="paste">PASTE</button></div>
 </section>
-</main>
-<div id="msg"></div>
+</main><div id="msg"></div>
 <script>
-var KEY=(new URLSearchParams(location.search)).get('k')||'';
-var api=0;
-function toast(t){var m=document.getElementById('msg');m.textContent=t;m.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(function(){m.style.display='none';},1800);}
-function setSt(on,t){document.getElementById('dot').className=on?'on':'';document.getElementById('st').textContent=t;}
-function send(o){
-  fetch('/e',{method:'POST',headers:{'X-Vyom-Key':KEY,'Content-Type':'application/json'},body:JSON.stringify(o)})
-   .then(function(r){return r.json();})
-   .then(function(j){if(j&&j.ok===false&&j.msg)toast(j.msg);else if(j&&j.msg)toast(j.msg);})
-   .catch(function(){setSt(false,'offline');});
-}
-function poll(){
-  fetch('/s',{headers:{'X-Vyom-Key':KEY}}).then(function(r){return r.json();}).then(function(j){
-    api=j.api||0;
-    if(j.service)setSt(true,'TV connected'); else setSt(false,'TV input is OFF: enable Vyom Input on the TV');
-  }).catch(function(){setSt(false,'offline');});
-}
+(function(){
+const key=(new URLSearchParams(location.search)).get('k')||'';
+const $=id=>document.getElementById(id);
+let online=false, api=0;
+function toast(t){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>m.style.display='none',2200)}
+function status(on,t){online=on;$('dot').className=on?'on':'';$('st').textContent=t}
+async function send(o){try{const r=await fetch('/e',{method:'POST',headers:{'X-Vyom-Key':key,'Content-Type':'application/json'},body:JSON.stringify(o)});if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();if(j.ok===false)toast(j.msg||'Command failed');return j}catch(e){status(false,'Connection lost');toast('Could not reach the TV. Check same Wi-Fi.');return null}}
+async function poll(){try{const r=await fetch('/s',{headers:{'X-Vyom-Key':key},cache:'no-store'});if(!r.ok)throw Error();const j=await r.json();api=j.api||0;status(!!j.service,j.service?'TV input ready':'Enable VYOM Input on TV')}catch(e){status(false,'TV not reachable')}}
 poll();setInterval(poll,2500);
-
-// tabs
-var tabs=document.querySelectorAll('nav button');
-tabs.forEach(function(b){b.addEventListener('click',function(){
-  tabs.forEach(function(x){x.className='';});b.className='on';
-  document.querySelectorAll('.tab').forEach(function(t){t.className='tab';});
-  document.getElementById(b.getAttribute('data-t')+'-t').className='tab on';
-});});
-
-// touchpad
-var pad=document.getElementById('pad');
-var ax=0,ay=0,sy=0,lx=0,ly=0,t0=0,moved=false,longTimer=null,longFired=false,two=false,dragOn=false,dragging=false;
-function cx(e){return e.touches[0].clientX;} function cy(e){return e.touches[0].clientY;}
-setInterval(function(){
-  if(ax!==0||ay!==0){send({t:'move',dx:ax,dy:ay});ax=0;ay=0;}
-  if(sy!==0){send({t:'scroll',dy:sy});sy=0;}
-},30);
-pad.addEventListener('touchstart',function(e){
-  e.preventDefault();
-  two=e.touches.length>1; moved=false; longFired=false; t0=Date.now();
-  lx=two?(e.touches[0].clientX+e.touches[1].clientX)/2:cx(e);
-  ly=two?(e.touches[0].clientY+e.touches[1].clientY)/2:cy(e);
-  if(dragOn&&!dragging&&!two){send({t:'dragStart'});dragging=true;}
-  clearTimeout(longTimer);
-  if(!two&&!dragOn){longTimer=setTimeout(function(){if(!moved){longFired=true;send({t:'long'});}},550);}
-},{passive:false});
-pad.addEventListener('touchmove',function(e){
-  e.preventDefault();
-  var x,y;
-  if(e.touches.length>1){x=(e.touches[0].clientX+e.touches[1].clientX)/2;y=(e.touches[0].clientY+e.touches[1].clientY)/2;two=true;}
-  else{x=cx(e);y=cy(e);}
-  var dx=x-lx,dy=y-ly;lx=x;ly=y;
-  if(Math.abs(dx)+Math.abs(dy)>1.5)moved=true;
-  if(two){sy+=dy*-3;}else{ax+=dx*1.9;ay+=dy*1.9;}
-},{passive:false});
-pad.addEventListener('touchend',function(e){
-  e.preventDefault();
-  clearTimeout(longTimer);
-  if(e.touches.length>0)return;
-  if(dragging){send({t:'dragEnd'});dragging=false;dragOn=false;var d=document.getElementById('drag');d.className='btn';d.textContent='DRAG: OFF';return;}
-  if(!moved&&!two&&!longFired&&Date.now()-t0<300)send({t:'tap'});
-  two=false;
-},{passive:false});
-document.getElementById('click').addEventListener('click',function(){send({t:'tap'});});
-document.getElementById('long').addEventListener('click',function(){send({t:'long'});});
-document.getElementById('drag').addEventListener('click',function(){
-  dragOn=!dragOn;this.className=dragOn?'btn on':'btn';this.textContent=dragOn?'DRAG: ON (touch & move)':'DRAG: OFF';
-});
-
-// buttons
-document.querySelectorAll('[data-g]').forEach(function(b){b.addEventListener('click',function(){send({t:'global',a:b.getAttribute('data-g')});});});
-document.querySelectorAll('[data-k]').forEach(function(b){b.addEventListener('click',function(){
-  var k=b.getAttribute('data-k');
-  send({t:'key',k:k});
-});});
-document.querySelectorAll('[data-c]').forEach(function(b){b.addEventListener('click',function(){send({t:'combo',c:b.getAttribute('data-c')});});});
-document.querySelectorAll('[data-a]').forEach(function(b){b.addEventListener('click',function(){send({t:'vyom',a:b.getAttribute('data-a')});});});
-document.querySelectorAll('[data-v]').forEach(function(b){b.addEventListener('click',function(){send({t:'vol',d:b.getAttribute('data-v')});});});
-
-// keyboard
-var ta=document.getElementById('ta'),last='';
-ta.addEventListener('input',function(){
-  var v=ta.value;
-  if(v.length>last.length){send({t:'text',s:v.slice(last.length)});}
-  else if(v.length<last.length){for(var i=0;i<last.length-v.length;i++)send({t:'key',k:'backspace'});}
-  last=v;
-  if(v.length>40){ta.value='';last='';}
-});
-ta.addEventListener('keydown',function(e){
-  if(e.key==='Enter'){e.preventDefault();send({t:'key',k:'enter'});ta.value='';last='';}
-  else if(e.key==='Backspace'&&ta.value===''){send({t:'key',k:'backspace'});}
-});
-</script>
-</body></html>
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id===b.dataset.tab))}));
+document.querySelectorAll('[data-key]').forEach(b=>b.addEventListener('click',()=>send({t:'key',k:b.dataset.key})));
+document.querySelectorAll('[data-global]').forEach(b=>b.addEventListener('click',()=>send({t:'global',a:b.dataset.global})));
+document.querySelectorAll('[data-vol]').forEach(b=>b.addEventListener('click',()=>send({t:'vol',d:b.dataset.vol})));
+document.querySelectorAll('[data-combo]').forEach(b=>b.addEventListener('click',()=>send({t:'combo',c:b.dataset.combo})));
+$('leftClick').onclick=()=>send({t:'tap'});
+$('rightClick').onclick=()=>send({t:'long'});
+$('scrollUp').onclick=()=>send({t:'scroll',dy:150});
+$('scrollDown').onclick=()=>send({t:'scroll',dy:-150});
+const pad=$('surface');let pointer=null,lastX=0,lastY=0,travel=0,hold=null,longDone=false;
+pad.addEventListener('pointerdown',e=>{e.preventDefault();pad.setPointerCapture(e.pointerId);pointer=e.pointerId;lastX=e.clientX;lastY=e.clientY;travel=0;longDone=false;pad.classList.add('active');hold=setTimeout(()=>{if(travel<8){longDone=true;send({t:'long'})}},560)});
+pad.addEventListener('pointermove',e=>{if(pointer!==e.pointerId)return;e.preventDefault();const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;travel+=Math.abs(dx)+Math.abs(dy);if(travel>3){clearTimeout(hold);send({t:'move',dx:dx*2.0,dy:dy*2.0})}});
+function end(e){if(pointer!==e.pointerId)return;clearTimeout(hold);if(travel<8&&!longDone)send({t:'tap'});pointer=null;pad.classList.remove('active')}
+pad.addEventListener('pointerup',end);pad.addEventListener('pointercancel',e=>{clearTimeout(hold);pointer=null;pad.classList.remove('active')});
+$('sendText').onclick=async()=>{const t=$('textInput').value;if(!t)return;const res=await send({t:'text',s:t});if(res&&res.ok)$('textInput').value=''};
+$('textInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send({t:'key',k:'enter'})}});
+})();
+</script></body></html>
 """.trimIndent()
 }
