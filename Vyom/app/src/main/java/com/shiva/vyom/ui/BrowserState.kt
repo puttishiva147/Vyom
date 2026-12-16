@@ -104,6 +104,19 @@ class BrowserState(
         if (u.isNotEmpty()) current?.web?.loadUrl(u)
     }
 
+    fun typeText(value: String) {
+        val encoded = org.json.JSONObject.quote(value)
+        current?.web?.evaluateJavascript("(function(){var e=document.activeElement;if(!e)return;var s=e.selectionStart,t=e.selectionEnd,v=e.value;if(typeof s==='number'&&typeof t==='number'){e.value=v.slice(0,s)+$encoded+v.slice(t);e.setSelectionRange(s+$encoded.length,s+$encoded.length);}else{document.execCommand('insertText',false,$encoded);}e.dispatchEvent(new Event('input',{bubbles:true}));})()", null)
+    }
+
+    fun pressBackspace() {
+        current?.web?.evaluateJavascript("(function(){var e=document.activeElement;if(!e)return;document.execCommand('delete',false,null);e.dispatchEvent(new Event('input',{bubbles:true}));})()", null)
+    }
+
+    fun pressEnter() {
+        current?.web?.evaluateJavascript("(function(){var e=document.activeElement;if(!e)return;e.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));if(e.form)e.form.requestSubmit();})()", null)
+    }
+
     fun focusAddress() {
         addressTick++
     }
