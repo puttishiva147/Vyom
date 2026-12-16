@@ -261,7 +261,7 @@ fun SettingsPanel(state: DesktopState) {
                     }
                     OutlinedButton(onClick = { state.settingsOpen = false }) { Text("Close") }
                 }
-                Row(Modifier.heightIn(min = 430.dp, max = 610.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     Column(Modifier.width(142.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         sections.forEach { item ->
                             val selected = section == item
