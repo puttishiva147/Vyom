@@ -91,6 +91,87 @@ jobs:
             git push origin HEAD:main
           fi
 
+      - name: Harden startup preferences and persist source bundle
+        run: |
+          python3 - <<'PY'
+          import base64, io, pathlib, zipfile
+          root = pathlib.Path("Vyom/app/src/main/java/com/shiva/vyom/data/Prefs.kt")
+          s = root.read_text()
+          marker = '    private val sp = ctx.getSharedPreferences("vyom", Context.MODE_PRIVATE)\n'
+          helpers = marker + '''
+              private fun bool(key: String, fallback: Boolean) = runCatching { sp.getBoolean(key, fallback) }.getOrDefault(fallback)
+              private fun int(key: String, fallback: Int) = runCatching { sp.getInt(key, fallback) }.getOrDefault(fallback)
+              private fun string(key: String, fallback: String): String = runCatching { sp.getString(key, fallback) ?: fallback }.getOrDefault(fallback)
+              private fun nullableString(key: String): String? = runCatching { sp.getString(key, null) }.getOrNull()
+          '''
+          if 'private fun bool(key:' not in s:
+              if marker not in s: raise SystemExit("Prefs insertion point missing")
+              s = s.replace(marker, helpers, 1)
+          replacements = {
+            'sp.getBoolean("perf", false)': 'bool("perf", false)',
+            'sp.getBoolean("freeform", false)': 'bool("freeform", false)',
+            'sp.getBoolean("clock24", false)': 'bool("clock24", false)',
+            'sp.getBoolean("vyom_browser", true)': 'bool("vyom_browser", true)',
+            'sp.getBoolean("onboarded", false)': 'bool("onboarded", false)',
+            'sp.getString("active_branch", "branch-1") ?: "branch-1"': 'string("active_branch", "branch-1").takeIf { it in setOf("branch-1", "branch-2", "branch-3") } ?: "branch-1"',
+            'sp.getBoolean("haptics", true)': 'bool("haptics", true)',
+            'sp.getBoolean("sounds", true)': 'bool("sounds", true)',
+            'sp.getInt("dock_size", 64)': 'int("dock_size", 64).coerceIn(40, 100)',
+            'sp.getInt("wp_index", 0)': 'int("wp_index", 0).coerceAtLeast(0)',
+            'sp.getString("wp_uri", null)': 'nullableString("wp_uri")',
+            'sp.getString("last_crash", null)': 'nullableString("last_crash")',
+          }
+          for a,b in replacements.items(): s=s.replace(a,b)
+          # Guard malformed/wrong-type branch layout values as well as malformed JSON.
+          s=s.replace('''    fun loadDock(branch: String = activeBranch): List<Shortcut> =
+          sp.getString(branchKey("dock", branch), null)
+              ?.let { runCatching { readShortcuts(JSONArray(it)) }.getOrNull() }
+              ?: Defaults.dock''','''    fun loadDock(branch: String = activeBranch): List<Shortcut> =
+          runCatching { sp.getString(branchKey("dock", branch), null) }
+              .getOrNull()?.let { runCatching { readShortcuts(JSONArray(it)) }.getOrNull() }
+              ?: Defaults.dock''')
+          s=s.replace('''    fun loadDesktop(branch: String = activeBranch): List<DesktopItem> =
+          sp.getString(branchKey("desktop", branch), null)
+              ?.let {
+                  runCatching {
+                      val arr = JSONArray(it)
+                      (0 until arr.length()).map { i ->
+                          val o = arr.getJSONObject(i)
+                          DesktopItem(fromJson(o.getJSONObject("s")), o.getInt("x"), o.getInt("y"))
+                      }
+                  }.getOrNull()
+              }
+              ?: Defaults.desktop''','''    fun loadDesktop(branch: String = activeBranch): List<DesktopItem> =
+          runCatching { sp.getString(branchKey("desktop", branch), null) }
+              .getOrNull()?.let {
+                  runCatching {
+                      val arr = JSONArray(it)
+                      (0 until arr.length()).map { i ->
+                          val o = arr.getJSONObject(i)
+                          DesktopItem(fromJson(o.getJSONObject("s")), o.getInt("x"), o.getInt("y"))
+                      }
+                  }.getOrNull()
+              } ?: Defaults.desktop''')
+          root.write_text(s)
+          target=root.as_posix()
+          z=pathlib.Path("Vyom-final.zip")
+          with zipfile.ZipFile(z) as old: entries=[(i,old.read(i.filename) if not i.is_dir() else b"") for i in old.infolist()]
+          out=io.BytesIO(); found=False
+          with zipfile.ZipFile(out,"w",zipfile.ZIP_DEFLATED) as new:
+              for info,data in entries:
+                  if info.filename==target: data=s.encode(); found=True
+                  new.writestr(info,data)
+          if not found: raise SystemExit("Prefs.kt not found in source bundle")
+          pathlib.Path("vyom-bundle.txt").write_text(base64.b64encode(out.getvalue()).decode()+"\n")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vyom-bundle.txt
+          if ! git diff --cached --quiet; then
+            git commit -m "Harden VYOM startup preference recovery"
+            git push origin HEAD:main
+          fi
+
       - name: Diagnose Vyom DesktopState declarations and call sites
         run: |
           sed -n '1,65p' Vyom/app/src/main/java/com/shiva/vyom/DesktopState.kt
