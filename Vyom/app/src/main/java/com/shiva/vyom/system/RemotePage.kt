@@ -42,7 +42,7 @@ h3{margin:10px 0 0;color:#808086;font-weight:400;font-size:11px;letter-spacing:.
 <section class="tab" id="keys-t">
   <textarea id="ta" placeholder="type here, text goes to the TV" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
   <div class="row"><button class="btn" data-k="enter">ENTER</button><button class="btn" data-k="backspace">BACKSPACE</button></div>
-  <h3>ARROWS (ANDROID 13+ ON THE TV)</h3>
+  <h3>ARROWS & SELECT</h3>
   <div class="row"><button class="btn" data-k="left">LEFT</button><button class="btn" data-k="up">UP</button><button class="btn" data-k="down">DOWN</button><button class="btn" data-k="right">RIGHT</button></div>
   <div class="row"><button class="btn" data-k="ok">OK / SELECT</button></div>
 </section>
@@ -65,7 +65,7 @@ var api=0;
 function toast(t){var m=document.getElementById('msg');m.textContent=t;m.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(function(){m.style.display='none';},1800);}
 function setSt(on,t){document.getElementById('dot').className=on?'on':'';document.getElementById('st').textContent=t;}
 function send(o){
-  fetch('/e',{method:'POST',headers:{'X-Vyom-Key':KEY},body:JSON.stringify(o)})
+  fetch('/e',{method:'POST',headers:{'X-Vyom-Key':KEY,'Content-Type':'application/json'},body:JSON.stringify(o)})
    .then(function(r){return r.json();})
    .then(function(j){if(j&&j.ok===false&&j.msg)toast(j.msg);else if(j&&j.msg)toast(j.msg);})
    .catch(function(){setSt(false,'offline');});
@@ -130,7 +130,6 @@ document.getElementById('drag').addEventListener('click',function(){
 document.querySelectorAll('[data-g]').forEach(function(b){b.addEventListener('click',function(){send({t:'global',a:b.getAttribute('data-g')});});});
 document.querySelectorAll('[data-k]').forEach(function(b){b.addEventListener('click',function(){
   var k=b.getAttribute('data-k');
-  if(['up','down','left','right','ok'].indexOf(k)>=0&&api&&api<33){toast('Arrow keys need Android 13+ on the TV');return;}
   send({t:'key',k:k});
 });});
 document.querySelectorAll('[data-c]').forEach(function(b){b.addEventListener('click',function(){send({t:'combo',c:b.getAttribute('data-c')});});});
