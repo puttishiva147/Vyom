@@ -7,7 +7,6 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -57,7 +56,6 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -69,7 +67,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.shiva.vyom.R
 import com.shiva.vyom.DesktopState
 import com.shiva.vyom.data.Shortcut
 
@@ -352,10 +349,13 @@ fun SettingsPanel(state: DesktopState) {
                                 Text("VYOM", color = Vx.Ivory, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                                 Text("A desktop environment for Android and TV.", color = Vx.Dim)
                                 Text("From", color = Vx.Ivory, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                                Image(
-                                    painter = painterResource(R.drawable.stg_primary_monogram),
-                                    contentDescription = "STG",
-                                    modifier = Modifier.size(width = 72.dp, height = 43.dp)
+                                Text(
+                                    "STG",
+                                    color = Vx.Ivory,
+                                    fontSize = 24.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    fontFamily = FontFamily.Monospace,
+                                    letterSpacing = 5.sp
                                 )
                                 Text("Version 1.0 · Branch-based personal workspaces", color = Vx.Dim, fontSize = 11.sp)
                                 Text("Installed apps are discovered through Android's launcher and package visibility APIs.", color = Vx.Dim, fontSize = 12.sp)
