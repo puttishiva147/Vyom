@@ -41,6 +41,10 @@ textarea:focus{border-color:var(--hot)}
 @media(max-height:620px){header{height:52px}nav{padding:7px 10px}main{padding:9px}.tab{gap:8px}#surface{min-height:110px}.btn{min-height:42px}}
 </style></head><body>
 <header><div id="dot"></div><div class="brand">VYOM<small>UNIVERSAL REMOTE</small></div><div id="st">Connecting…</div></header>
+<div id="savebar" style="display:flex;align-items:center;gap:10px;padding:8px 14px;background:#17171d;border-bottom:1px solid var(--line)">
+ <span style="font-size:11px;color:var(--muted);flex:1">Keep this remote one tap away</span>
+ <button id="saveHome" class="btn" style="min-height:34px;padding:7px 11px;font-size:10px">SAVE TO HOME SCREEN</button>
+</div>
 <nav><button class="on" data-tab="mouse">MOUSE</button><button data-tab="remote">REMOTE</button><button data-tab="keyboard">KEYBOARD</button></nav>
 <main>
 <section class="tab on" id="mouse">
@@ -76,6 +80,10 @@ function status(on,t){online=on;$('dot').className=on?'on':'';$('st').textConten
 async function send(o){try{const r=await fetch('/e',{method:'POST',headers:{'X-Vyom-Key':key,'Content-Type':'application/json'},body:JSON.stringify(o)});if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();if(j.ok===false)toast(j.msg||'Command failed');return j}catch(e){status(false,'Connection lost');toast('Could not reach the TV. Check same Wi-Fi.');return null}}
 async function poll(){try{const r=await fetch('/s',{headers:{'X-Vyom-Key':key},cache:'no-store'});if(!r.ok)throw Error();const j=await r.json();api=j.api||0;status(!!j.service,j.service?'TV input ready':'Enable VYOM Input on TV')}catch(e){status(false,'TV not reachable')}}
 poll();setInterval(poll,2500);
+$('saveHome').addEventListener('click',()=>{
+  toast('In Chrome: ⋮ menu → Add to Home screen → Add. Your paired link stays valid while the TV keeps the same network address.');
+  if(navigator.share){navigator.share({title:'VYOM Remote',text:'Save this paired VYOM remote to your phone home screen.',url:location.href}).catch(()=>{});}
+});
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id===b.dataset.tab))}));
 document.querySelectorAll('[data-key]').forEach(b=>b.addEventListener('click',()=>send({t:'key',k:b.dataset.key})));
 document.querySelectorAll('[data-global]').forEach(b=>b.addEventListener('click',()=>send({t:'global',a:b.dataset.global})));
