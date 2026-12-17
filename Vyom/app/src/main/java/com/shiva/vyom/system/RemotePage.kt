@@ -42,14 +42,48 @@ textarea:focus{border-color:var(--hot)}
 </style></head><body>
 <header>
  <svg class="logo" viewBox="0 0 108 108" role="img" aria-label="VYOM official logo">
-  <g fill="#EDEDEA">
-   <circle cx="30" cy="34" r="2.7"/><circle cx="78" cy="34" r="2.7"/>
-   <circle cx="30" cy="42" r="2.7"/><circle cx="78" cy="42" r="2.7"/>
-   <circle cx="30" cy="50" r="2.7"/><circle cx="38" cy="50" r="2.7"/><circle cx="70" cy="50" r="2.7"/>
-   <circle cx="30" cy="58" r="2.7"/><circle cx="38" cy="58" r="2.7"/><circle cx="70" cy="58" r="2.7"/>
-   <circle cx="46" cy="66" r="2.7"/><circle cx="62" cy="66" r="2.7"/>
-   <circle cx="54" cy="74" r="2.7" fill="#FF4D2E"/>
-  </g>
+  <circle cx="30" cy="34" r="2.7" fill="#EDEDEA"/>
+  <circle cx="38" cy="34" r="2.7" fill="#2A2A30"/>
+  <circle cx="46" cy="34" r="2.7" fill="#2A2A30"/>
+  <circle cx="54" cy="34" r="2.7" fill="#2A2A30"/>
+  <circle cx="62" cy="34" r="2.7" fill="#2A2A30"/>
+  <circle cx="70" cy="34" r="2.7" fill="#2A2A30"/>
+  <circle cx="78" cy="34" r="2.7" fill="#EDEDEA"/>
+  <circle cx="30" cy="42" r="2.7" fill="#EDEDEA"/>
+  <circle cx="38" cy="42" r="2.7" fill="#2A2A30"/>
+  <circle cx="46" cy="42" r="2.7" fill="#2A2A30"/>
+  <circle cx="54" cy="42" r="2.7" fill="#2A2A30"/>
+  <circle cx="62" cy="42" r="2.7" fill="#2A2A30"/>
+  <circle cx="70" cy="42" r="2.7" fill="#2A2A30"/>
+  <circle cx="78" cy="42" r="2.7" fill="#EDEDEA"/>
+  <circle cx="30" cy="50" r="2.7" fill="#2A2A30"/>
+  <circle cx="38" cy="50" r="2.7" fill="#EDEDEA"/>
+  <circle cx="46" cy="50" r="2.7" fill="#2A2A30"/>
+  <circle cx="54" cy="50" r="2.7" fill="#2A2A30"/>
+  <circle cx="62" cy="50" r="2.7" fill="#2A2A30"/>
+  <circle cx="70" cy="50" r="2.7" fill="#EDEDEA"/>
+  <circle cx="78" cy="50" r="2.7" fill="#2A2A30"/>
+  <circle cx="30" cy="58" r="2.7" fill="#2A2A30"/>
+  <circle cx="38" cy="58" r="2.7" fill="#EDEDEA"/>
+  <circle cx="46" cy="58" r="2.7" fill="#2A2A30"/>
+  <circle cx="54" cy="58" r="2.7" fill="#2A2A30"/>
+  <circle cx="62" cy="58" r="2.7" fill="#2A2A30"/>
+  <circle cx="70" cy="58" r="2.7" fill="#EDEDEA"/>
+  <circle cx="78" cy="58" r="2.7" fill="#2A2A30"/>
+  <circle cx="30" cy="66" r="2.7" fill="#2A2A30"/>
+  <circle cx="38" cy="66" r="2.7" fill="#2A2A30"/>
+  <circle cx="46" cy="66" r="2.7" fill="#EDEDEA"/>
+  <circle cx="54" cy="66" r="2.7" fill="#2A2A30"/>
+  <circle cx="62" cy="66" r="2.7" fill="#EDEDEA"/>
+  <circle cx="70" cy="66" r="2.7" fill="#2A2A30"/>
+  <circle cx="78" cy="66" r="2.7" fill="#2A2A30"/>
+  <circle cx="30" cy="74" r="2.7" fill="#2A2A30"/>
+  <circle cx="38" cy="74" r="2.7" fill="#2A2A30"/>
+  <circle cx="46" cy="74" r="2.7" fill="#2A2A30"/>
+  <circle cx="54" cy="74" r="2.7" fill="#FF4D2E"/>
+  <circle cx="62" cy="74" r="2.7" fill="#2A2A30"/>
+  <circle cx="70" cy="74" r="2.7" fill="#2A2A30"/>
+  <circle cx="78" cy="74" r="2.7" fill="#2A2A30"/>
  </svg>
  <div class="brand">VYOM<small>UNIVERSAL REMOTE</small></div><div id="dot"></div><div id="st">Connecting…</div>
 </header>
