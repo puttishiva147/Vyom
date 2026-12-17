@@ -54,6 +54,12 @@ class DesktopState(
     var haptics by mutableStateOf(prefs.haptics)
     var sounds by mutableStateOf(prefs.sounds)
     var dockSize by mutableStateOf(prefs.dockSize)
+    var desktopIconSize by mutableStateOf(prefs.desktopIconSize)
+    var searchWidth by mutableStateOf(prefs.searchWidth)
+    var searchHeight by mutableStateOf(prefs.searchHeight)
+    var searchVertical by mutableStateOf(prefs.searchVertical)
+    var clockSize by mutableStateOf(prefs.clockSize)
+    var clockPosition by mutableStateOf(prefs.clockPosition)
     var wallpaperIndex by mutableStateOf(prefs.wallpaperIndex)
     var wallpaperUri by mutableStateOf(prefs.wallpaperUri)
 
@@ -117,6 +123,12 @@ class DesktopState(
         haptics = prefs.haptics
         sounds = prefs.sounds
         dockSize = prefs.dockSize
+        desktopIconSize = prefs.desktopIconSize
+        searchWidth = prefs.searchWidth
+        searchHeight = prefs.searchHeight
+        searchVertical = prefs.searchVertical
+        clockSize = prefs.clockSize
+        clockPosition = prefs.clockPosition
         wallpaperIndex = prefs.wallpaperIndex
         wallpaperUri = prefs.wallpaperUri
         IconCache.clear()
@@ -286,6 +298,12 @@ class DesktopState(
     fun updateHaptics(v: Boolean) { haptics = v; prefs.haptics = v }
     fun updateSounds(v: Boolean) { sounds = v; prefs.sounds = v }
     fun updateDockSize(v: Int) { dockSize = v; prefs.dockSize = v }
+    fun updateDesktopIconSize(v: Int) { desktopIconSize = v.coerceIn(44,104); prefs.desktopIconSize = desktopIconSize }
+    fun updateSearchWidth(v: Int) { searchWidth = v.coerceIn(30,95); prefs.searchWidth = searchWidth }
+    fun updateSearchHeight(v: Int) { searchHeight = v.coerceIn(42,96); prefs.searchHeight = searchHeight }
+    fun updateSearchVertical(v: Int) { searchVertical = v.coerceIn(10,90); prefs.searchVertical = searchVertical }
+    fun updateClockSize(v: Int) { clockSize = v.coerceIn(32,112); prefs.clockSize = clockSize }
+    fun updateClockPosition(v: Int) { clockPosition = v.coerceIn(0,3); prefs.clockPosition = clockPosition }
     fun updateWallpaperIndex(i: Int) {
         wallpaperIndex = i; wallpaperUri = null
         prefs.wallpaperIndex = i; prefs.wallpaperUri = null
