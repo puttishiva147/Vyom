@@ -14,7 +14,7 @@ object RemotePage {
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--fg);font-family:Inter,system-ui,Arial,sans-serif}
 body{display:flex;flex-direction:column;max-width:760px;margin:auto;background:radial-gradient(circle at 50% 0,#202027 0,transparent 42%),var(--bg)}
 header{height:62px;flex:none;display:flex;align-items:center;padding:0 18px;border-bottom:1px solid var(--line);gap:11px}
-.brand{font-size:15px;font-weight:800;letter-spacing:.18em}.brand small{display:block;font-size:9px;color:var(--muted);letter-spacing:.22em;font-weight:500;margin-top:3px}
+.logo{width:38px;height:38px;flex:none;display:block}.brand{font-size:15px;font-weight:800;letter-spacing:.18em}.brand small{display:block;font-size:9px;color:var(--muted);letter-spacing:.22em;font-weight:500;margin-top:3px}
 #dot{width:9px;height:9px;border-radius:50%;background:#777}#dot.on{background:#49d18d;box-shadow:0 0 12px #49d18d66}
 #st{margin-left:auto;font-size:11px;color:var(--muted);max-width:48%;text-align:right}
 nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:10px 12px;border-bottom:1px solid var(--line)}
@@ -40,10 +40,22 @@ textarea:focus{border-color:var(--hot)}
 #msg{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);padding:11px 16px;background:#29242a;border:1px solid var(--line);border-radius:12px;font-size:12px;display:none;z-index:5;max-width:90vw}
 @media(max-height:620px){header{height:52px}nav{padding:7px 10px}main{padding:9px}.tab{gap:8px}#surface{min-height:110px}.btn{min-height:42px}}
 </style></head><body>
-<header><div id="dot"></div><div class="brand">VYOM<small>UNIVERSAL REMOTE</small></div><div id="st">Connecting…</div></header>
+<header>
+ <svg class="logo" viewBox="0 0 108 108" role="img" aria-label="VYOM official logo">
+  <g fill="#EDEDEA">
+   <circle cx="30" cy="34" r="2.7"/><circle cx="78" cy="34" r="2.7"/>
+   <circle cx="30" cy="42" r="2.7"/><circle cx="78" cy="42" r="2.7"/>
+   <circle cx="30" cy="50" r="2.7"/><circle cx="38" cy="50" r="2.7"/><circle cx="70" cy="50" r="2.7"/>
+   <circle cx="30" cy="58" r="2.7"/><circle cx="38" cy="58" r="2.7"/><circle cx="70" cy="58" r="2.7"/>
+   <circle cx="46" cy="66" r="2.7"/><circle cx="62" cy="66" r="2.7"/>
+   <circle cx="54" cy="74" r="2.7" fill="#FF4D2E"/>
+  </g>
+ </svg>
+ <div class="brand">VYOM<small>UNIVERSAL REMOTE</small></div><div id="dot"></div><div id="st">Connecting…</div>
+</header>
 <div id="savebar" style="display:flex;align-items:center;gap:10px;padding:8px 14px;background:#17171d;border-bottom:1px solid var(--line)">
- <span style="font-size:11px;color:var(--muted);flex:1">Keep this remote one tap away</span>
- <button id="saveHome" class="btn" style="min-height:34px;padding:7px 11px;font-size:10px">SAVE TO HOME SCREEN</button>
+ <span style="font-size:11px;color:var(--muted);flex:1">Create a phone shortcut</span>
+ <button id="saveHome" class="btn" style="min-height:34px;padding:7px 11px;font-size:10px">CREATE SHORTCUT</button>
 </div>
 <nav><button class="on" data-tab="mouse">MOUSE</button><button data-tab="remote">REMOTE</button><button data-tab="keyboard">KEYBOARD</button></nav>
 <main>
@@ -81,8 +93,7 @@ async function send(o){try{const r=await fetch('/e',{method:'POST',headers:{'X-V
 async function poll(){try{const r=await fetch('/s',{headers:{'X-Vyom-Key':key},cache:'no-store'});if(!r.ok)throw Error();const j=await r.json();api=j.api||0;status(!!j.service,j.service?'TV input ready':'Enable VYOM Input on TV')}catch(e){status(false,'TV not reachable')}}
 poll();setInterval(poll,2500);
 $('saveHome').addEventListener('click',()=>{
-  toast('In Chrome: ⋮ menu → Add to Home screen → Add. Your paired link stays valid while the TV keeps the same network address.');
-  if(navigator.share){navigator.share({title:'VYOM Remote',text:'Save this paired VYOM remote to your phone home screen.',url:location.href}).catch(()=>{});}
+  toast('Chrome menu ⋮ → Add to Home screen → Create shortcut. Choose Create shortcut (not Install).');
 });
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id===b.dataset.tab))}));
 document.querySelectorAll('[data-key]').forEach(b=>b.addEventListener('click',()=>send({t:'key',k:b.dataset.key})));
