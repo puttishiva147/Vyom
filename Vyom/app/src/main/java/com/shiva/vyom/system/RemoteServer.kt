@@ -39,7 +39,7 @@ object RemoteServer {
     private fun loadOrCreateToken(ctx: Context) {
         val prefs = ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val saved = prefs.getString(TOKEN_KEY, null)
-        token = saved?.takeIf { it.length == 32 } ?: randomToken().also {
+        token = saved?.takeIf { it.length == 8 } ?: randomToken().also {
             prefs.edit().putString(TOKEN_KEY, it).apply()
         }
     }
