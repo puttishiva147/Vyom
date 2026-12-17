@@ -138,12 +138,13 @@ $('leftClick').onclick=()=>send({t:'tap'});
 $('rightClick').onclick=()=>send({t:'rightClick'});
 $('scrollUp').onclick=()=>send({t:'scroll',dy:150});
 $('scrollDown').onclick=()=>send({t:'scroll',dy:-150});
-const pad=$('surface');let pointer=null,lastX=0,lastY=0,travel=0,hold=null,longDone=false,moveX=0,moveY=0;
+const pad=$('surface');let pointer=null,lastX=0,lastY=0,startX=0,startY=0,maxTravel=0,hold=null,longDone=false,moveX=0,moveY=0;
+const CLICK_DEADZONE=14, MOVE_DEADZONE=5;
 setInterval(()=>{if(moveX||moveY){const dx=moveX,dy=moveY;moveX=0;moveY=0;send({t:'move',dx:dx*2.6,dy:dy*2.6})}},35);
 pad.addEventListener('contextmenu',e=>e.preventDefault());
-pad.addEventListener('pointerdown',e=>{e.preventDefault();pad.setPointerCapture(e.pointerId);pointer=e.pointerId;lastX=e.clientX;lastY=e.clientY;travel=0;moveX=0;moveY=0;longDone=false;pad.classList.add('active');hold=setTimeout(()=>{if(travel<8){longDone=true;send({t:'rightClick'})}},620)});
-pad.addEventListener('pointermove',e=>{if(pointer!==e.pointerId)return;e.preventDefault();const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;travel+=Math.abs(dx)+Math.abs(dy);if(travel>3){clearTimeout(hold);moveX+=dx;moveY+=dy}});
-function end(e){if(pointer!==e.pointerId)return;clearTimeout(hold);if(moveX||moveY){send({t:'move',dx:moveX*2.6,dy:moveY*2.6});moveX=0;moveY=0}if(travel<8&&!longDone)send({t:'tap'});pointer=null;pad.classList.remove('active')}
+pad.addEventListener('pointerdown',e=>{e.preventDefault();pad.setPointerCapture(e.pointerId);pointer=e.pointerId;lastX=startX=e.clientX;lastY=startY=e.clientY;maxTravel=0;moveX=0;moveY=0;longDone=false;pad.classList.add('active');hold=setTimeout(()=>{if(maxTravel<=CLICK_DEADZONE){longDone=true;send({t:'rightClick'})}},620)});
+pad.addEventListener('pointermove',e=>{if(pointer!==e.pointerId)return;e.preventDefault();const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;maxTravel=Math.max(maxTravel,Math.hypot(e.clientX-startX,e.clientY-startY));if(maxTravel>MOVE_DEADZONE){clearTimeout(hold);moveX+=dx;moveY+=dy}});
+function end(e){if(pointer!==e.pointerId)return;clearTimeout(hold);if(moveX||moveY){send({t:'move',dx:moveX*2.6,dy:moveY*2.6});moveX=0;moveY=0}if(maxTravel<=CLICK_DEADZONE&&!longDone)send({t:'tap'});pointer=null;pad.classList.remove('active')}
 pad.addEventListener('pointerup',end);pad.addEventListener('pointercancel',e=>{clearTimeout(hold);moveX=0;moveY=0;pointer=null;pad.classList.remove('active')});
 $('sendText').onclick=async()=>{const t=$('textInput').value;if(!t)return;const res=await send({t:'text',s:t});if(res&&res.ok)$('textInput').value=''};
 $('textInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send({t:'key',k:'enter'})}});
