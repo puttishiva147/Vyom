@@ -27,7 +27,10 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
@@ -51,6 +54,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
@@ -82,6 +87,9 @@ fun DesktopApp(state: DesktopState) {
             onSurface = Vx.Ivory
         )
     ) {
+        if (state.safeMode) {
+            CrashRecoveryScreen(state)
+        } else {
         Box(Modifier.fillMaxSize().focusGroup()) {
             Wallpaper(state)
             Column(Modifier.fillMaxSize()) {
@@ -118,6 +126,22 @@ fun DesktopApp(state: DesktopState) {
             if (showSplash) Splash { showSplash = false }
             if (state.profileGateOpen && !showSplash) ProfileGate(state)
         }
+        }
+    }
+}
+
+@Composable
+private fun CrashRecoveryScreen(state: DesktopState) {
+    val clipboard = LocalClipboardManager.current
+    val trace = state.lastCrashTrace ?: state.lastCrash ?: "No crash trace was saved. Launch the app again after a crash to capture it."
+    Column(
+        Modifier.fillMaxSize().background(Vx.Graphite).padding(28.dp),
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(14.dp)
+    ) {
+        Text("VYOM SAFE MODE", color = Vx.Ember, fontSize = 22.sp, fontFamily = FontFamily.Monospace)
+        Text("VYOM detected repeated startup crashes. Your phone remote and pairing code have not been removed. This screen is collecting the crash details so the failing component can be fixed.", color = Vx.Ivory, fontSize = 16.sp)
+        Button(onClick = { clipboard.setText(AnnotatedString(trace)) }) { Text("COPY CRASH TRACE") }
+        Text(trace, color = Vx.Dim, fontSize = 11.sp, fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()))
     }
 }
 
