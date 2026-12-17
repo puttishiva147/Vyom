@@ -202,16 +202,27 @@ class VyomInputService : AccessibilityService() {
             node.isScrollable || node.isLongClickable) node else null
     }
 
-    private fun tap(durationMs: Long) {
-        val target = nodeAtPointer()
-        if (target != null) {
-            val clicked = target.performAction(AccessibilityNodeInfo.ACTION_CLICK)
-            if (!clicked) {
-                target.performAction(AccessibilityNodeInfo.ACTION_FOCUS)
-                target.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+    /**
+     * WebViews and Compose often expose a text/icon child inside the actual button.
+     * Walk toward its ancestors so a pointer click activates the owning control.
+     */
+    private fun performAtPointer(action: Int, fallbackAction: Int? = null): Boolean {
+        var node = nodeAtPointer() ?: return false
+        var depth = 0
+        while (depth++ < 12) {
+            if (node.isVisibleToUser) {
+                if (node.performAction(action)) return true
+                if (fallbackAction != null && node.performAction(fallbackAction)) return true
+                if (node.isFocusable) node.performAction(AccessibilityNodeInfo.ACTION_FOCUS)
             }
-            return
+            val parent = node.parent ?: break
+            node = parent
         }
+        return false
+    }
+
+    private fun tap(durationMs: Long) {
+        if (performAtPointer(AccessibilityNodeInfo.ACTION_CLICK)) return
         // Fallback for apps that expose no accessibility node at the pointer.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             val path = Path().apply { moveTo(cx, cy); lineTo(cx + 1f, cy + 1f) }
@@ -220,13 +231,10 @@ class VyomInputService : AccessibilityService() {
     }
 
     private fun longPress() {
-        val target = nodeAtPointer()
-        if (target != null) {
-            if (!target.performAction(AccessibilityNodeInfo.ACTION_LONG_CLICK)) {
-                target.performAction(AccessibilityNodeInfo.ACTION_CLICK)
-            }
-            return
-        }
+        if (performAtPointer(
+                AccessibilityNodeInfo.ACTION_LONG_CLICK,
+                AccessibilityNodeInfo.ACTION_CLICK
+            )) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             val path = Path().apply { moveTo(cx, cy); lineTo(cx + 1f, cy + 1f) }
             dispatch(path, 850L)
