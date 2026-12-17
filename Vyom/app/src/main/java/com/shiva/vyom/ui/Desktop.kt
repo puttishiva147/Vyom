@@ -90,8 +90,18 @@ fun DesktopApp(state: DesktopState) {
                 // The desktop owns only the space between the menu bar and dock.
                 // Icons are clipped and clamped inside this area, so they cannot sit behind the dock.
                 BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-                    HeroClock(state, Modifier.padding(start = 56.dp, top = 56.dp))
-                    SearchHint(state, Modifier.align(Alignment.Center).offset(y = (-10).dp))
+                    val clockAlign = when (state.clockPosition) {
+                        1 -> Alignment.TopEnd
+                        2 -> Alignment.BottomStart
+                        3 -> Alignment.BottomEnd
+                        else -> Alignment.TopStart
+                    }
+                    HeroClock(state, Modifier.align(clockAlign).padding(56.dp))
+                    SearchHint(
+                        state,
+                        Modifier.align(Alignment.Center)
+                            .offset(y = ((state.searchVertical - 50) * maxHeight.value / 100f).dp)
+                    )
                     DesktopIcons(state, maxWidth, maxHeight)
                 }
                 Dock(state)
@@ -203,7 +213,7 @@ private fun HeroClock(state: DesktopState, modifier: Modifier = Modifier) {
     }
     if (time.isEmpty()) return
     Column(modifier) {
-        DotText(time, pitch = 16.dp, ghost = true)
+        DotText(time, pitch = (state.clockSize / 4).dp, ghost = true)
         Spacer(Modifier.height(22.dp))
         Text(
             date,
@@ -223,9 +233,8 @@ private fun SearchHint(state: DesktopState, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(16.dp)
     Row(
         modifier
-            .widthIn(max = 560.dp)
-            .fillMaxWidth()
-            .height(58.dp)
+            .fillMaxWidth(state.searchWidth / 100f)
+            .height(state.searchHeight.dp)
             .background(if (focused) Vx.Ghost else Vx.Panel, shape)
             .border(if (focused) 2.dp else 1.dp, if (focused) Vx.Ember else Vx.Edge, shape)
             .clickable(interactionSource = focusSource, indication = null) { fb.tap(); state.toggleSpotlight() }
