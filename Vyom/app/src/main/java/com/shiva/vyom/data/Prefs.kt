@@ -100,6 +100,25 @@ class Prefs(ctx: Context) {
         get() = int(scoped("dock_size"), 64).coerceIn(40, 100)
         set(v) = sp.edit().putInt(scoped("dock_size"), v).apply()
 
+    var desktopIconSize: Int
+        get() = int(scoped("desktop_icon_size"), 64).coerceIn(44, 104)
+        set(v) = sp.edit().putInt(scoped("desktop_icon_size"), v.coerceIn(44, 104)).apply()
+    var searchWidth: Int
+        get() = int(scoped("search_width"), 70).coerceIn(30, 95)
+        set(v) = sp.edit().putInt(scoped("search_width"), v.coerceIn(30, 95)).apply()
+    var searchHeight: Int
+        get() = int(scoped("search_height"), 58).coerceIn(42, 96)
+        set(v) = sp.edit().putInt(scoped("search_height"), v.coerceIn(42, 96)).apply()
+    var searchVertical: Int
+        get() = int(scoped("search_vertical"), 50).coerceIn(10, 90)
+        set(v) = sp.edit().putInt(scoped("search_vertical"), v.coerceIn(10, 90)).apply()
+    var clockSize: Int
+        get() = int(scoped("clock_size"), 64).coerceIn(32, 112)
+        set(v) = sp.edit().putInt(scoped("clock_size"), v.coerceIn(32, 112)).apply()
+    var clockPosition: Int
+        get() = int(scoped("clock_position"), 0).coerceIn(0, 3)
+        set(v) = sp.edit().putInt(scoped("clock_position"), v.coerceIn(0, 3)).apply()
+
     var wallpaperIndex: Int
         get() = int(scoped("wp_index"), 0).coerceAtLeast(0)
         set(v) = sp.edit().putInt(scoped("wp_index"), v).apply()
