@@ -18,8 +18,13 @@ import kotlin.concurrent.thread
 object RemoteServer {
     const val PORT = 8765
 
+    private const val PREFS = "vyom_remote_pairing"
+    private const val TOKEN_KEY = "trusted_phone_token"
+
     @Volatile var token: String = randomToken()
+        private set
     @Volatile var lastSeen: Long = 0L
+    @Volatile private var appPrefs: android.content.SharedPreferences? = null
     @Volatile var running: Boolean = false
     @Volatile var port: Int = PORT
     private var serverSocket: ServerSocket? = null
@@ -30,8 +35,20 @@ object RemoteServer {
         return (1..8).map { alphabet[r.nextInt(alphabet.length)] }.joinToString("")
     }
 
+    /** Load the same pairing secret after process death/reboot so a saved phone shortcut survives. */
+    private fun loadOrCreateToken(ctx: Context) {
+        val prefs = ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val saved = prefs.getString(TOKEN_KEY, null)
+        token = saved?.takeIf { it.length == 32 } ?: randomToken().also {
+            prefs.edit().putString(TOKEN_KEY, it).apply()
+        }
+    }
+
+    /** Revoke previously paired shortcuts and issue a fresh QR credential. */
     fun newToken() {
-        token = randomToken()
+        val fresh = randomToken()
+        token = fresh
+        appPrefs?.edit()?.putString(TOKEN_KEY, fresh)?.apply()
         lastSeen = 0L
     }
 
@@ -51,6 +68,8 @@ object RemoteServer {
     @Synchronized
     fun start(ctx: Context) {
         InputBridge.appContext = ctx.applicationContext
+        appPrefs = ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        loadOrCreateToken(ctx)
         if (running) return
         running = true
         thread(isDaemon = true, name = "vyom-remote") {
