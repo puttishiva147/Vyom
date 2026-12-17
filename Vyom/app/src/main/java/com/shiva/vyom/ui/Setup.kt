@@ -251,9 +251,10 @@ fun PairPhone(state: DesktopState) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     DotText("PAIR", pitch = 5.dp)
                     Text("Your phone becomes the touchpad and keyboard for this TV.", color = Vx.Dim, fontSize = 14.sp)
-                    Mono("1  Put the phone on the same Wi-Fi as the TV", Vx.Ivory)
-                    Mono("2  Scan the QR code with the phone camera", Vx.Ivory)
-                    Mono("3  Open the link, then use PAD, KEYS and MORE", Vx.Ivory)
+                    Mono("1  Connect the phone and TV to the same Wi-Fi", Vx.Ivory)
+                    Mono("2  Scan this QR code once to pair your phone", Vx.Ivory)
+                    Mono("3  In Chrome, use ⋮  →  Add to Home screen", Vx.Ivory)
+                    Text("Your pairing code is saved on this TV. Open the home-screen shortcut later to reconnect without scanning again. Keep the TV on the same Wi-Fi address; use New code to revoke old access.", color = Vx.Dim, fontSize = 12.sp)
                     if (url != null) Mono(url, Vx.Dim, 11)
                     Spacer(Modifier.height(4.dp))
                     SectionLabel("STATUS")
