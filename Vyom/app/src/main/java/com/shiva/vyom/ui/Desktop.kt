@@ -303,7 +303,7 @@ private fun DesktopIcon(state: DesktopState, item: DesktopItem, maxX: Int, maxY:
             .secondaryClick { menu = true }
     ) {
         Column(Modifier.padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            ShortcutIcon(item.shortcut, 64.dp)
+            ShortcutIcon(item.shortcut, state.desktopIconSize.dp)
             Text(
                 item.shortcut.label.uppercase(),
                 color = Vx.Dim,
