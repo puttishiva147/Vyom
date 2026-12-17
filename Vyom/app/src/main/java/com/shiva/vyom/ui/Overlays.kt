@@ -220,7 +220,9 @@ fun Launchpad(state: DesktopState) {
                                     indication = null,
                                     onClick = { fb.tap(); state.open(app) },
                                     onLongClick = { fb.heavy(); menu = true }
-                                ).focusable(interactionSource = appFocus).secondaryClick { menu = true }.padding(6.dp),
+                                ).focusable(interactionSource = appFocus)
+                                    .clickable(interactionSource = appFocus, indication = null) { fb.tap(); state.open(app) }
+                                    .secondaryClick { menu = true }.padding(6.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Box(Modifier.size(76.dp).background(Vx.Ghost, RoundedCornerShape(18.dp)).border(1.dp, Vx.Edge, RoundedCornerShape(18.dp)), contentAlignment = Alignment.Center) {
@@ -304,8 +306,22 @@ fun SettingsPanel(state: DesktopState) {
                             }
                             "Desktop" -> {
                                 Text("Desktop layout", color = Vx.Ivory, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-                                Text("Dock size: ${state.dockSize} dp", color = Vx.Dim)
+                                Text("Dock icon size: ${state.dockSize} dp", color = Vx.Dim)
                                 Slider(value = state.dockSize.toFloat(), onValueChange = { state.updateDockSize(it.toInt()) }, valueRange = 40f..96f)
+                                Text("Desktop icon size: ${state.desktopIconSize} dp", color = Vx.Dim)
+                                Slider(value = state.desktopIconSize.toFloat(), onValueChange = { state.updateDesktopIconSize(it.toInt()) }, valueRange = 44f..104f)
+                                Text("Search bar width: ${state.searchWidth}%  ·  Height: ${state.searchHeight} dp", color = Vx.Dim)
+                                Slider(value = state.searchWidth.toFloat(), onValueChange = { state.updateSearchWidth(it.toInt()) }, valueRange = 30f..95f)
+                                Slider(value = state.searchHeight.toFloat(), onValueChange = { state.updateSearchHeight(it.toInt()) }, valueRange = 42f..96f)
+                                Text("Search bar vertical position: ${state.searchVertical}%", color = Vx.Dim)
+                                Slider(value = state.searchVertical.toFloat(), onValueChange = { state.updateSearchVertical(it.toInt()) }, valueRange = 10f..90f)
+                                Text("Clock size: ${state.clockSize} dp  ·  Position: ${state.clockPosition}", color = Vx.Dim)
+                                Slider(value = state.clockSize.toFloat(), onValueChange = { state.updateClockSize(it.toInt()) }, valueRange = 32f..112f)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    listOf("Top left", "Top right", "Bottom left", "Bottom right").forEachIndexed { i, label ->
+                                        OutlinedButton(onClick = { state.updateClockPosition(i) }) { Text(if (state.clockPosition == i) "✓ $label" else label) }
+                                    }
+                                }
                                 OutlinedButton(onClick = { state.createFolder() }, modifier = Modifier.fillMaxWidth()) { Text("Create desktop folder") }
                                 OutlinedButton(onClick = { state.addDevTools() }, modifier = Modifier.fillMaxWidth()) { Text("Add AI & developer shortcuts to desktop") }
                                 OutlinedButton(onClick = { state.resetLayout() }, modifier = Modifier.fillMaxWidth()) { Text("Reset this branch layout") }
