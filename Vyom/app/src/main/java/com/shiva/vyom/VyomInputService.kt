@@ -266,14 +266,30 @@ class VyomInputService : AccessibilityService() {
 
     private fun tap(durationMs: Long) {
         showCursor()
-        if (performAtPointer(AccessibilityNodeInfo.ACTION_CLICK)) return
 
-        // Final fallback: inject a short tap at the exact pointer location. This also
-        // covers WebView controls that do not publish a useful accessibility node.
+        // A semantic ACTION_CLICK can return true for a WebView/container node without
+        // activating the actual DOM control. Prefer a real coordinate tap first so
+        // browser links, canvas controls and custom app buttons receive normal touch input.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            val path = Path().apply { moveTo(cx, cy); lineTo(cx + 1f, cy + 1f) }
-            dispatch(path, durationMs.coerceAtLeast(45L))
+            val x = cx.coerceIn(1f, resources.displayMetrics.widthPixels - 2f)
+            val y = cy.coerceIn(1f, resources.displayMetrics.heightPixels - 2f)
+            val path = Path().apply { moveTo(x, y); lineTo(x + 0.5f, y + 0.5f) }
+            val gesture = GestureDescription.Builder()
+                .addStroke(GestureDescription.StrokeDescription(path, 0, durationMs.coerceAtLeast(60L)))
+                .build()
+            val dispatched = try {
+                dispatchGesture(gesture, object : GestureResultCallback() {
+                    override fun onCancelled(gestureDescription: GestureDescription?) {
+                        main.post { performAtPointer(AccessibilityNodeInfo.ACTION_CLICK) }
+                    }
+                }, main)
+            } catch (_: Exception) { false }
+
+            if (dispatched) return
         }
+
+        // Fallback for devices/windows that reject gesture injection.
+        performAtPointer(AccessibilityNodeInfo.ACTION_CLICK)
     }
 
     private fun longPress() {
