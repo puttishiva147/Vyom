@@ -221,7 +221,6 @@ fun Launchpad(state: DesktopState) {
                                     onClick = { fb.tap(); state.open(app) },
                                     onLongClick = { fb.heavy(); menu = true }
                                 ).focusable(interactionSource = appFocus)
-                                    .clickable(interactionSource = appFocus, indication = null) { fb.tap(); state.open(app) }
                                     .secondaryClick { menu = true }.padding(6.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
