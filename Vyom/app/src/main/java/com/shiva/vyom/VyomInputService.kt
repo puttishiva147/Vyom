@@ -158,7 +158,11 @@ class VyomInputService : AccessibilityService() {
                 dragFromX = -1f
                 dragFromY = -1f
             }
-            "text" -> typeText(o.optString("s"))
+            "text" -> {
+                if (!typeText(o.optString("s"))) {
+                    Toast.makeText(this, "Tap an editable field on the TV first. This screen does not expose a text input.", Toast.LENGTH_SHORT).show()
+                }
+            }
             "key" -> key(o.optString("k"))
             "global" -> global(o.optString("a"))
             "combo" -> combo(o.optString("c"))
@@ -286,12 +290,27 @@ class VyomInputService : AccessibilityService() {
 
     // ------------------------------------------------------------ text and keys
 
-    private fun focusedInput(): AccessibilityNodeInfo? = rootInActiveWindow?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
+    private fun focusedInput(): AccessibilityNodeInfo? {
+        val root = rootInActiveWindow ?: return null
+        val direct = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
+        if (direct?.isEditable == true || direct?.isFocused == true) return direct
+        return findFocusedEditable(root)
+    }
 
-    private fun setText(node: AccessibilityNodeInfo, text: String) {
+    private fun findFocusedEditable(node: AccessibilityNodeInfo): AccessibilityNodeInfo? {
+        if (node.isVisibleToUser && node.isEditable && (node.isFocused || node.isAccessibilityFocused)) return node
+        for (i in 0 until node.childCount) {
+            val child = node.getChild(i) ?: continue
+            val found = findFocusedEditable(child)
+            if (found != null) return found
+        }
+        return null
+    }
+
+    private fun setText(node: AccessibilityNodeInfo, text: String): Boolean {
         val args = Bundle()
         args.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text)
-        node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
+        return node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
     }
 
     private fun setSelection(node: AccessibilityNodeInfo, start: Int, end: Int) {
@@ -304,13 +323,24 @@ class VyomInputService : AccessibilityService() {
     private fun currentText(node: AccessibilityNodeInfo): String =
         if (node.isShowingHintText) "" else (node.text?.toString() ?: "")
 
-    private fun typeText(s: String) {
-        val node = focusedInput() ?: return
-        val cur = currentText(node)
-        val st = if (node.textSelectionStart in 0..cur.length) node.textSelectionStart else cur.length
-        val en = if (node.textSelectionEnd in st..cur.length) node.textSelectionEnd else st
-        setText(node, cur.substring(0, st) + s + cur.substring(en))
-        setSelection(node, st + s.length, st + s.length)
+    private fun typeText(s: String): Boolean {
+        if (s.isEmpty()) return true
+        val node = focusedInput()
+        if (node != null) {
+            val cur = currentText(node)
+            val st = if (node.textSelectionStart in 0..cur.length) node.textSelectionStart else cur.length
+            val en = if (node.textSelectionEnd in st..cur.length) node.textSelectionEnd else st
+            val updated = cur.substring(0, st) + s + cur.substring(en)
+            if (setText(node, updated)) {
+                setSelection(node, st + s.length, st + s.length)
+                return true
+            }
+            // Some WebView and browser editors reject SET_TEXT but accept the standard paste action.
+            val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+            clipboard.setPrimaryClip(android.content.ClipData.newPlainText("VYOM Remote", s))
+            if (node.performAction(AccessibilityNodeInfo.ACTION_PASTE)) return true
+        }
+        return false
     }
 
     private fun backspace() {
