@@ -292,9 +292,30 @@ class VyomInputService : AccessibilityService() {
 
     private fun focusedInput(): AccessibilityNodeInfo? {
         val root = rootInActiveWindow ?: return null
+
+        // findFocus(FOCUS_INPUT) can return the WebView/container itself on Android TV.
+        // That node may be focused but is NOT an editable text field. Returning it early
+        // prevents us from reaching the actual input/textarea/contenteditable descendant.
         val direct = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
-        if (direct?.isEditable == true || direct?.isFocused == true) return direct
-        return findFocusedEditable(root)
+        if (direct?.isEditable == true) return direct
+
+        val focusedEditable = findFocusedEditable(root)
+        if (focusedEditable != null) return focusedEditable
+
+        // Some WebView builds expose the editable child as accessibility-focused rather
+        // than input-focused. Search editable descendants only; never paste into the
+        // non-editable WebView container.
+        return findEditableDescendant(root)
+    }
+
+    private fun findEditableDescendant(node: AccessibilityNodeInfo): AccessibilityNodeInfo? {
+        if (node.isVisibleToUser && node.isEditable && node.isEnabled) return node
+        for (i in 0 until node.childCount) {
+            val child = node.getChild(i) ?: continue
+            val found = findEditableDescendant(child)
+            if (found != null) return found
+        }
+        return null
     }
 
     private fun findFocusedEditable(node: AccessibilityNodeInfo): AccessibilityNodeInfo? {
