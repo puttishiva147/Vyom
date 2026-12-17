@@ -89,6 +89,9 @@ class Prefs(ctx: Context) {
     val lastCrash: String?
         get() = nullableString("last_crash")
 
+    val lastCrashTrace: String?
+        get() = nullableString("last_crash_trace")
+
     var haptics: Boolean
         get() = bool(scoped("haptics"), true)
         set(v) = sp.edit().putBoolean(scoped("haptics"), v).apply()
