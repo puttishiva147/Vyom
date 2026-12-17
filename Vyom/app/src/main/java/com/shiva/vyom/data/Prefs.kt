@@ -75,7 +75,8 @@ class Prefs(ctx: Context) {
         val times = crashTimes().filter { now - it < 600_000L } + now
         sp.edit()
             .putString("crashes", times.joinToString(","))
-            .putString("last_crash", (e.javaClass.simpleName + ": " + (e.message ?: "")).take(160))
+            .putString("last_crash", (e.javaClass.name + ": " + (e.message ?: "")).take(500))
+            .putString("last_crash_trace", e.stackTraceToString().take(12000))
             .commit()
     }
 
