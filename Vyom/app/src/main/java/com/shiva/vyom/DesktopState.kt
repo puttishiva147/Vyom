@@ -48,6 +48,7 @@ class DesktopState(
     var perf by mutableStateOf(prefs.performanceMode || prefs.safeMode)
     val safeMode: Boolean = prefs.safeMode
     val lastCrash: String? = prefs.lastCrash
+    val lastCrashTrace: String? = prefs.lastCrashTrace
     var freeform by mutableStateOf(prefs.freeform)
     var clock24 by mutableStateOf(prefs.clock24)
     var vyomBrowser by mutableStateOf(prefs.vyomBrowser)
