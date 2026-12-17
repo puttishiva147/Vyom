@@ -4,7 +4,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,11 +19,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.shiva.vyom.R
 import kotlinx.coroutines.delay
 
 object SplashGate { var shown = false }
@@ -81,10 +78,14 @@ fun Splash(onDone: () -> Unit) {
                 modifier = Modifier.graphicsLayer { alpha = tag.value }
             )
             Spacer(Modifier.height(6.dp))
-            Image(
-                painter = painterResource(R.drawable.stg_primary_monogram),
-                contentDescription = "STG",
-                modifier = Modifier.size(width = 64.dp, height = 38.dp).graphicsLayer { alpha = tag.value }
+            Text(
+                "STG",
+                color = Vx.Ivory,
+                fontSize = 22.sp,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                fontFamily = FontFamily.Monospace,
+                letterSpacing = 5.sp,
+                modifier = Modifier.graphicsLayer { alpha = tag.value }
             )
         }
     }
