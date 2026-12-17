@@ -181,8 +181,29 @@ class VyomInputService : AccessibilityService() {
      * tree and invoke the target's semantic click action instead.
      */
     private fun nodeAtPointer(): AccessibilityNodeInfo? {
+        val x = cx.toInt()
+        val y = cy.toInt()
+
+        // rootInActiveWindow is not always the window underneath the remote pointer
+        // (especially with WebView/app windows and TV overlays). Hit-test visible app
+        // windows from top to bottom, ignoring our own non-touchable cursor overlay.
+        val candidates = try {
+            windows.sortedByDescending { it.layer }
+        } catch (_: Exception) {
+            emptyList()
+        }
+        for (window in candidates) {
+            if (window.type == android.view.accessibility.AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY) continue
+            val bounds = Rect()
+            window.getBoundsInScreen(bounds)
+            if (!bounds.contains(x, y)) continue
+            val root = try { window.root } catch (_: Exception) { null } ?: continue
+            val hit = deepestNodeAt(root, x, y)
+            if (hit != null) return hit
+        }
+
         val root = rootInActiveWindow ?: return null
-        return deepestNodeAt(root, cx.toInt(), cy.toInt())
+        return deepestNodeAt(root, x, y)
     }
 
     private fun deepestNodeAt(
@@ -195,29 +216,47 @@ class VyomInputService : AccessibilityService() {
         node.getBoundsInScreen(bounds)
         if (!bounds.contains(x, y)) return null
 
+        // Prefer a clickable/editable target over a merely focusable decorative child.
         var best: AccessibilityNodeInfo? = null
+        var bestArea = Long.MAX_VALUE
         for (i in 0 until node.childCount) {
             val child = node.getChild(i) ?: continue
             val found = deepestNodeAt(child, x, y)
-            if (found != null) best = found
+            if (found != null) {
+                val r = Rect()
+                found.getBoundsInScreen(r)
+                val area = r.width().toLong() * r.height().toLong()
+                if (area < bestArea) {
+                    best = found
+                    bestArea = area
+                }
+            }
         }
         if (best != null) return best
+
         return if (node.isClickable || node.isFocusable || node.isEditable ||
             node.isScrollable || node.isLongClickable) node else null
     }
 
     /**
-     * WebViews and Compose often expose a text/icon child inside the actual button.
-     * Walk toward its ancestors so a pointer click activates the owning control.
+     * First invoke the actual accessibility target. If a WebView exposes a focusable
+     * element instead of a clickable node, focus it and send the TV's centre/OK action.
      */
     private fun performAtPointer(action: Int, fallbackAction: Int? = null): Boolean {
         var node = nodeAtPointer() ?: return false
         var depth = 0
-        while (depth++ < 12) {
+        while (depth++ < 16) {
             if (node.isVisibleToUser) {
                 if (node.performAction(action)) return true
                 if (fallbackAction != null && node.performAction(fallbackAction)) return true
-                if (node.isFocusable) node.performAction(AccessibilityNodeInfo.ACTION_FOCUS)
+
+                val focused = node.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS) ||
+                    node.performAction(AccessibilityNodeInfo.ACTION_FOCUS)
+                if (focused && action == AccessibilityNodeInfo.ACTION_CLICK) {
+                    if (node.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true
+                    if (Build.VERSION.SDK_INT >= 33 &&
+                        performGlobalAction(GLOBAL_ACTION_DPAD_CENTER)) return true
+                }
             }
             val parent = node.parent ?: break
             node = parent
@@ -226,15 +265,19 @@ class VyomInputService : AccessibilityService() {
     }
 
     private fun tap(durationMs: Long) {
+        showCursor()
         if (performAtPointer(AccessibilityNodeInfo.ACTION_CLICK)) return
-        // Fallback for apps that expose no accessibility node at the pointer.
+
+        // Final fallback: inject a short tap at the exact pointer location. This also
+        // covers WebView controls that do not publish a useful accessibility node.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             val path = Path().apply { moveTo(cx, cy); lineTo(cx + 1f, cy + 1f) }
-            dispatch(path, 60L)
+            dispatch(path, durationMs.coerceAtLeast(45L))
         }
     }
 
     private fun longPress() {
+        showCursor()
         if (performAtPointer(
                 AccessibilityNodeInfo.ACTION_LONG_CLICK,
                 AccessibilityNodeInfo.ACTION_CLICK
