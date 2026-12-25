@@ -27,13 +27,13 @@ object InputBridge {
             val type = o.optString("t")
             val svc = service
             when (type) {
-                "open", "search", "media" -> {
+                "open", "search", "media", "off" -> {
                     val ctx = service ?: appContext
                     val problem = if (ctx == null) "The TV app is not ready" else VoiceActions.run(ctx, type, o)
                     if (problem == null) ok() else fail(problem)
                 }
                 "vol" -> {
-                    volume(o.optString("d"))
+                    volume(o.optString("d"), o.optInt("n", 1))
                     ok()
                 }
                 "vyom" -> {
@@ -63,14 +63,22 @@ object InputBridge {
 
     private fun fail(msg: String) = JSONObject().put("ok", false).put("msg", msg).toString()
 
-    private fun volume(dir: String) {
+    /** [n] is how many steps for up and down, or the percentage for "set". */
+    private fun volume(dir: String, n: Int) {
         val ctx = appContext ?: return
         val am = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        if (dir == "set") {
+            val max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+            am.setStreamVolume(AudioManager.STREAM_MUSIC, (max * n.coerceIn(0, 100) + 50) / 100, AudioManager.FLAG_SHOW_UI)
+            return
+        }
         val d = when (dir) {
             "up" -> AudioManager.ADJUST_RAISE
             "down" -> AudioManager.ADJUST_LOWER
             else -> AudioManager.ADJUST_TOGGLE_MUTE
         }
-        am.adjustStreamVolume(AudioManager.STREAM_MUSIC, d, AudioManager.FLAG_SHOW_UI)
+        repeat(if (d == AudioManager.ADJUST_TOGGLE_MUTE) 1 else n.coerceIn(1, 30)) {
+            am.adjustStreamVolume(AudioManager.STREAM_MUSIC, d, AudioManager.FLAG_SHOW_UI)
+        }
     }
 }

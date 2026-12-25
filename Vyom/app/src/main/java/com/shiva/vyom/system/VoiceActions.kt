@@ -5,6 +5,7 @@ import android.content.Intent
 import android.media.AudioManager
 import android.net.Uri
 import android.view.KeyEvent
+import com.shiva.vyom.VyomInputService
 import org.json.JSONObject
 
 /** Spoken requests from the phone that are more than a button press: open an app, search, control playback. */
@@ -14,15 +15,25 @@ object VoiceActions {
         when (type) {
             "open" -> open(ctx, o.optString("q"))
             "search" -> search(ctx, o.optString("q"), o.optString("site"))
+            "off" -> off(ctx)
             else -> media(ctx, o.optString("a"))
         }
     } catch (e: Exception) { "The TV could not do that" }
+
+    private fun off(ctx: Context): String? {
+        val service = ctx as? VyomInputService ?: return "TV input is off. Enable Vyom Input on the TV."
+        return if (service.sleep()) null else "This TV does not let an app switch it off"
+    }
 
     private fun plain(s: String) = s.lowercase().filter { it.isLetterOrDigit() }
 
     private fun open(ctx: Context, said: String): String? {
         val wanted = plain(said)
         if (wanted.isEmpty()) return "Say the name of an app"
+        if (wanted == "settings" || wanted == "setting") {
+            ctx.startActivity(Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            return null
+        }
         val pm = ctx.packageManager
         val apps = listOf(Intent.CATEGORY_LEANBACK_LAUNCHER, Intent.CATEGORY_LAUNCHER)
             .flatMap { pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(it), 0) }

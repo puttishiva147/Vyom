@@ -448,15 +448,43 @@ class VyomInputService : AccessibilityService() {
     private fun key(k: String) {
         when (k) {
             "backspace" -> backspace()
-            "enter", "ok" -> {
-                if (k == "enter") enter() else moveAccessibilityFocus(View.FOCUS_FORWARD, click = true)
-            }
-            "up" -> moveAccessibilityFocus(View.FOCUS_UP)
-            "down" -> moveAccessibilityFocus(View.FOCUS_DOWN)
-            "left" -> moveAccessibilityFocus(View.FOCUS_LEFT)
-            "right" -> moveAccessibilityFocus(View.FOCUS_RIGHT)
+            "enter" -> enter()
+            "ok" -> if (!dpad(k)) clickFocused()
+            "up" -> if (!dpad(k)) moveAccessibilityFocus(View.FOCUS_UP)
+            "down" -> if (!dpad(k)) moveAccessibilityFocus(View.FOCUS_DOWN)
+            "left" -> if (!dpad(k)) moveAccessibilityFocus(View.FOCUS_LEFT)
+            "right" -> if (!dpad(k)) moveAccessibilityFocus(View.FOCUS_RIGHT)
         }
     }
+
+    /** Newer TVs can press the real remote buttons; older ones use the focus tree below. */
+    private fun dpad(k: String): Boolean {
+        if (Build.VERSION.SDK_INT < 33) return false
+        return performGlobalAction(
+            when (k) {
+                "up" -> GLOBAL_ACTION_DPAD_UP
+                "down" -> GLOBAL_ACTION_DPAD_DOWN
+                "left" -> GLOBAL_ACTION_DPAD_LEFT
+                "right" -> GLOBAL_ACTION_DPAD_RIGHT
+                else -> GLOBAL_ACTION_DPAD_CENTER
+            }
+        )
+    }
+
+    /** OK presses what is highlighted now, not the item after it. */
+    private fun clickFocused() {
+        val root = rootInActiveWindow ?: return
+        var node = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: root.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY)
+        while (node != null) {
+            if (node.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return
+            node = node.parent
+        }
+    }
+
+    /** Screen off (standby) where the TV allows it, otherwise the TV's own power menu. */
+    fun sleep(): Boolean =
+        (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN)) ||
+            performGlobalAction(GLOBAL_ACTION_POWER_DIALOG)
 
     /**
      * Navigate the active window's accessibility focus tree. Unlike GLOBAL_ACTION_DPAD_*,
