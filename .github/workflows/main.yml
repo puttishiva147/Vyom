@@ -198,7 +198,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+puttishiva147@users.noreply.github.com"
           git add -A
-          if ! git diff --cached --quiet; then
+          # Only the main branch may write back; other branches are just built.
+          if [ "$GITHUB_REF" = "refs/heads/main" ] && ! git diff --cached --quiet; then
             git commit -m "Add VYOM branches, settings and app discovery"
             git push origin HEAD:main
           fi
@@ -236,6 +237,7 @@ jobs:
           retention-days: 30
 
       - name: Publish APK
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}

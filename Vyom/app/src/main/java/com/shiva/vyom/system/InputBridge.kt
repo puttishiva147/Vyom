@@ -19,7 +19,7 @@ object InputBridge {
     private val main = Handler(Looper.getMainLooper())
 
     fun status(): String =
-        JSONObject().put("ok", true).put("service", service != null).put("api", Build.VERSION.SDK_INT).toString()
+        JSONObject().put("ok", true).put("service", service != null).put("api", Build.VERSION.SDK_INT).put("voice", 1).toString()
 
     fun handle(body: String): String {
         return try {
@@ -27,6 +27,11 @@ object InputBridge {
             val type = o.optString("t")
             val svc = service
             when (type) {
+                "open", "search", "media" -> {
+                    val ctx = service ?: appContext
+                    val problem = if (ctx == null) "The TV app is not ready" else VoiceActions.run(ctx, type, o)
+                    if (problem == null) ok() else fail(problem)
+                }
                 "vol" -> {
                     volume(o.optString("d"))
                     ok()
