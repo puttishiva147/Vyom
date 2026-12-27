@@ -89,6 +89,7 @@ object RemoteServer {
                 return@thread
             }
             serverSocket = server
+            advertise(ctx.applicationContext, port)
             while (running) {
                 val client = try {
                     server.accept()
@@ -110,6 +111,34 @@ object RemoteServer {
             // already closed
         }
         serverSocket = null
+    }
+
+    private var advertised = false
+
+    /** Lets the paired phone find this TV again after the router gives it a new address. */
+    private fun advertise(ctx: Context, port: Int) {
+        if (advertised) return
+        try {
+            val info = android.net.nsd.NsdServiceInfo().apply { serviceName = "Vyom TV"; serviceType = "_vyom._tcp"; setPort(port) }
+            ctx.getSystemService(android.net.nsd.NsdManager::class.java).registerService(
+                info, android.net.nsd.NsdManager.PROTOCOL_DNS_SD,
+                object : android.net.nsd.NsdManager.RegistrationListener {
+                    override fun onServiceRegistered(info: android.net.nsd.NsdServiceInfo) {}
+                    override fun onRegistrationFailed(info: android.net.nsd.NsdServiceInfo, error: Int) { advertised = false }
+                    override fun onServiceUnregistered(info: android.net.nsd.NsdServiceInfo) {}
+                    override fun onUnregistrationFailed(info: android.net.nsd.NsdServiceInfo, error: Int) {}
+                },
+            )
+            advertised = true
+        } catch (e: Exception) {
+            // discovery is a convenience; pairing by QR still works
+        }
+    }
+
+    /** Shows a phone that this is its TV, without the code being sent. Deliberately slow to guess from. */
+    private fun proof(nonce: String): String {
+        val spec = javax.crypto.spec.PBEKeySpec(token.toCharArray(), nonce.toByteArray(), 60_000, 256)
+        return javax.crypto.SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded.joinToString("") { "%02x".format(it) }
     }
 
     private fun readLine(input: InputStream): String? {
@@ -177,6 +206,8 @@ object RemoteServer {
                 val queryKey = query.split('&').firstOrNull { it.startsWith("k=") }?.substring(2)
                 val authed = key != null && key == token
                 when {
+                    method == "GET" && path == "/hello" && query.startsWith("n=") && query.length in 10..66 ->
+                        respond(out, 200, "text/plain; charset=utf-8", proof(query.substring(2)))
                     method == "GET" && path == "/" ->
                         if (queryKey == token) respond(out, 200, "text/html; charset=utf-8", RemotePage.HTML)
                         else respond(out, 403, "text/plain; charset=utf-8", "Invalid or expired code. Scan the QR code on the TV again.")

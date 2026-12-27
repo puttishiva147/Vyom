@@ -16,6 +16,7 @@ object VoiceActions {
             "open" -> open(ctx, o.optString("q"))
             "search" -> search(ctx, o.optString("q"), o.optString("site"))
             "off" -> off(ctx)
+            "url" -> url(ctx, o.optString("u"))
             else -> media(ctx, o.optString("a"))
         }
     } catch (e: Exception) { "The TV could not do that" }
@@ -55,6 +56,14 @@ object VoiceActions {
         if (query.isBlank()) return "Say what to search for"
         val url = (if (site == "youtube") "https://www.youtube.com/results?search_query=" else "https://www.google.com/search?q=") + Uri.encode(query)
         ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        return null
+    }
+
+    /** A video the phone picked. Only YouTube addresses are opened. */
+    private fun url(ctx: Context, address: String): String? {
+        val uri = Uri.parse(address)
+        if (uri.scheme != "https" || uri.host != "www.youtube.com") return "The TV only opens YouTube links"
+        ctx.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         return null
     }
 
