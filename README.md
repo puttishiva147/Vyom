@@ -1,116 +1,111 @@
 <div align="center">
 
+<img src="Vyom/branding/vyom-logo.svg" alt="Official Vyom logo" width="180" />
+
 # VYOM
 
-### A desktop-inspired workspace experience for Android
+### A desktop-inspired workspace for Android
 
 **A configurable Android workspace built with Kotlin and Jetpack Compose.**
 
-[Repository](https://github.com/puttishiva147/Vyom) · [Report an Issue](https://github.com/puttishiva147/Vyom/issues) · [View Build Workflows](https://github.com/puttishiva147/Vyom/actions)
+[Explore the source](https://github.com/puttishiva147/Vyom/tree/main/Vyom) · [Builds & APK artifacts](https://github.com/puttishiva147/Vyom/actions) · [Report an issue](https://github.com/puttishiva147/Vyom/issues)
 
 </div>
 
 ---
 
-## Overview
+## About Vyom
 
-Vyom is an Android desktop-style workspace project designed to bring a more configurable, desktop-inspired interaction model to mobile devices. The project is built with **Kotlin** and **Jetpack Compose**, with workspace preferences and interface components maintained in the Android application.
+Vyom is an Android desktop-style workspace project focused on bringing a configurable, desktop-inspired interaction model to mobile devices. It is built with **Kotlin** and **Jetpack Compose**.
 
-The repository currently stores the Android source project in an encoded bundle. Its GitHub Actions workflow unpacks that bundle, applies the workflow's documented compatibility adjustment, builds the debug APK, and publishes it as an artifact.
+The repository contains the Android project in the `Vyom/` directory, alongside a source bundle and GitHub Actions build workflow. The project includes workspace interface components and settings for supported preferences.
 
-> **Project status:** This repository documents the source and build workflow as they currently exist. Device-dependent behavior must be validated on supported hardware; a successful CI build does not establish that every workspace capability works across all Android devices.
+> **Compatibility note:** Actual behavior depends on Android version, device capabilities, and manufacturer restrictions. The presence of a setting or source component does not guarantee system-wide desktop mode or unrestricted freeform windows on every device.
 
-## Project information
+## Project at a glance
 
-| Property | Details |
+| Detail | Value |
 |---|---|
-| Project | Vyom |
+| Product | Vyom |
 | Platform | Android |
-| Primary language | Kotlin |
-| UI framework | Jetpack Compose |
+| Language | Kotlin |
+| UI toolkit | Jetpack Compose |
+| Application package | `com.shiva.vyom` |
 | Android SDK used by CI | API 35 |
 | Java | 17 |
 | Gradle | 8.7 |
-| Application package | `com.shiva.vyom` |
 | Default branch | `main` |
-| Repository visibility | Public |
 
-## Current implementation areas
+## Current project areas
 
-The source and workflow currently reference the following areas:
-
-- Desktop-inspired Android interface and reusable UI components.
-- Centralized state for configurable workspace preferences.
-- Settings related to performance and freeform-window behavior.
+- Desktop-inspired Android workspace interface.
+- Reusable UI components and centralized workspace preferences.
+- Settings related to performance and freeform behavior.
 - Clock format and browser preference controls.
 - Haptics and sound preferences.
 - Dock sizing and wallpaper selection.
-- Automated debug APK builds through GitHub Actions.
+- GitHub Actions workflow for building a debug APK.
 
-These entries describe project areas present in the source/workflow. They should not be interpreted as guarantees of system-wide desktop mode, unrestricted multi-window behavior, or support on every OEM implementation. Android version, device policy, and manufacturer restrictions can affect availability.
+These are documented source-level areas, not claims of universal device support. Validate device-dependent behavior on the target hardware.
 
-## Build and download
+## Get Vyom
 
-### Download a CI debug build
+### Download a build
 
-1. Open the [GitHub Actions page](https://github.com/puttishiva147/Vyom/actions).
-2. Select **Build Vyom APK**.
-3. Open a successful workflow run.
+1. Visit the [GitHub Actions workflows](https://github.com/puttishiva147/Vyom/actions).
+2. Open **Build Vyom APK**.
+3. Select a completed successful run.
 4. Download the `Vyom-debug-apk` artifact.
 
-You can also trigger the workflow manually when the **Run workflow** option is available. The workflow is configured to use Java 17, Android SDK 35, and Gradle 8.7.
+The current documented workflow produces a **debug APK**, not a separately configured production-signed release.
 
-**Build type:** The documented workflow produces a debug APK. It is not presented as a production-signed release.
+### Build from source
 
-### Build locally
+The Android project is located in `Vyom/`. Open that directory in a compatible Android Studio setup with JDK 17 and the required Android SDK.
 
-Use Android Studio with a compatible Android SDK and JDK 17. The source project is unpacked into the `Vyom/` directory during CI. The encoded source bundle is stored as `vyom-bundle.txt` and is extracted by the workflow before the Gradle build.
+The repository also contains `vyom-bundle.txt`; the CI workflow unpacks the source bundle before building. Review the workflow configuration for the exact CI extraction and compatibility steps.
 
-For a reproducible local build, inspect the workflow configuration and follow the same extraction and compatibility steps before running the Android Gradle build.
+## Repository layout
 
-## Repository structure
-
-| Path | Purpose |
+| Path | Description |
 |---|---|
-| `vyom-bundle.txt` | Encoded Android project source bundle |
-| `Vyom/` | Extracted Android project directory used by CI |
-| `.github/workflows/` | GitHub Actions build automation |
+| `Vyom/` | Android application project |
+| `Vyom/branding/vyom-logo.svg` | Original Vyom product logo |
+| `vyom-bundle.txt` | Encoded source bundle used by CI |
+| `Vyom-final.zip` | Project archive |
+| `.github/workflows/` | Build automation |
+| `CONTRIBUTING.md` | Contribution guidance |
+| `SECURITY.md` | Security reporting policy |
 
-The extracted `Vyom/` directory is generated during the workflow; it is not the repository's directly browsable source tree in the current layout.
+## Compatibility and issue reports
 
-## Compatibility and verification
-
-Workspace behavior can depend on Android release, device manufacturer, window-management support, and runtime permissions. Before reporting a device-specific issue, include:
+For useful bug reports, include:
 
 - Device manufacturer and model.
 - Android version and build number.
-- The workflow run or APK version tested.
-- Exact reproduction steps.
-- Expected and observed behavior.
-- Relevant logs or screenshots, with personal information removed.
+- APK or workflow run tested.
+- Clear reproduction steps.
+- Expected versus actual behavior.
+- Relevant logs or screenshots with private information removed.
 
-Please distinguish build failures from runtime or device-compatibility issues when opening reports.
+Please identify whether an issue is a build failure, an application runtime issue, or a device-specific limitation.
 
 ## Contributing
 
-Contributions, issue reports, and focused improvements are welcome. Before proposing a change:
+Contributions and focused issue reports are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting changes. Keep changes aligned with the existing Kotlin and Jetpack Compose architecture, and include verification details for functional changes.
 
-1. Check existing issues and discussions for related work.
-2. Describe the problem and the intended behavior.
-3. Keep changes scoped and consistent with the existing Kotlin/Compose architecture.
-4. Include verification details for functional changes.
-5. Avoid claiming device-wide capabilities without testing them on the relevant hardware.
+For security-sensitive reports, follow [SECURITY.md](SECURITY.md) rather than posting exploit details publicly.
 
-Use the repository's issue tracker to report bugs or suggest improvements.
+## Branding and ownership
 
-## Project ownership
+The logo displayed at the top of this README is the **existing original Vyom logo** stored in the Android project at `Vyom/branding/vyom-logo.svg`. It is reused here without redesign.
 
-**Created and maintained by Putti Shiva Mallaya**
+**Created by Putti Shiva Mallaya**
 
 - GitHub: [@puttishiva147](https://github.com/puttishiva147)
-- Repository: [puttishiva147/Vyom](https://github.com/puttishiva147/Vyom)
+- Project repository: [puttishiva147/Vyom](https://github.com/puttishiva147/Vyom)
 
-Vyom retains its own product identity and technical scope.
+Vyom's product identity and technical scope remain distinct.
 
 ---
 
@@ -118,8 +113,8 @@ Vyom retains its own product identity and technical scope.
 
 **Shiva Technologies Group (STG)**
 
-[shiva-technologies-group.vercel.app](https://shiva-technologies-group.vercel.app/)
+[Official website](https://shiva-technologies-group.vercel.app/)
 
-<sub>Project documentation for the Vyom Android workspace.</sub>
+<sub>Project documentation and source repository for Vyom.</sub>
 
 </div>
