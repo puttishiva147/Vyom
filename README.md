@@ -4,9 +4,9 @@
 
 # VYOM
 
-### A desktop-inspired workspace for Android
+### A desktop environment for Google TV and Android TV
 
-**A configurable Android workspace built with Kotlin and Jetpack Compose.**
+**Turn your TV into a desktop-style workspace—with a browser, desktop apps, remote input and a cloud-powered Developer Kit.**
 
 [Explore the source](https://github.com/puttishiva147/Vyom/tree/main/Vyom) · [Builds & APK artifacts](https://github.com/puttishiva147/Vyom/actions) · [Report an issue](https://github.com/puttishiva147/Vyom/issues)
 
@@ -16,18 +16,21 @@
 
 ## About Vyom
 
-Vyom is an Android desktop-style workspace project focused on bringing a configurable, desktop-inspired interaction model to mobile devices. It is built with **Kotlin** and **Jetpack Compose**.
+Vyom is a **desktop-style home environment for Google TV and Android TV**. It replaces the conventional TV home experience with a desktop workspace built around a menu bar, dock, Launchpad, Spotlight search, desktop icons, folders and a dedicated browser.
 
-The repository contains the Android project in the `Vyom/` directory, alongside a source bundle and GitHub Actions build workflow. The project includes workspace interface components and settings for supported preferences.
+Vyom also brings a TV-focused **Developer Kit** to the desktop. It provides entry points to cloud development tools such as Claude Code, Codex, VS Code and GitHub Codespaces, alongside TV setup utilities and Termux access. The heavy development workloads run in the cloud; Vyom does not claim to turn a television into a local Android Studio workstation.
 
-> **Compatibility note:** Actual behavior depends on Android version, device capabilities, and manufacturer restrictions. The presence of a setting or source component does not guarantee system-wide desktop mode or unrestricted freeform windows on every device.
+Built with **Kotlin** and **Jetpack Compose**, Vyom includes a desktop-mode browser, keyboard shortcuts, floating-window support where the TV firmware permits it, and phone-based touchpad and keyboard control.
+
+> **Compatibility note:** Google TV and Android TV devices differ by Android version, firmware and hardware. Features such as default-home replacement, accessibility input and freeform windows may require setup or may be restricted by the manufacturer.
 
 ## Project at a glance
 
 | Detail | Value |
 |---|---|
 | Product | Vyom |
-| Platform | Android |
+| Platform | Google TV / Android TV |
+| Product type | TV desktop environment and launcher |
 | Language | Kotlin |
 | UI toolkit | Jetpack Compose |
 | Application package | `com.shiva.vyom` |
@@ -36,19 +39,21 @@ The repository contains the Android project in the `Vyom/` directory, alongside 
 | Gradle | 8.7 |
 | Default branch | `main` |
 
-## Current project areas
+## Core experience
 
-- Desktop-inspired Android workspace interface.
-- Reusable UI components and centralized workspace preferences.
-- Settings related to performance and freeform behavior.
-- Clock format and browser preference controls.
-- Haptics and sound preferences.
-- Dock sizing and wallpaper selection.
-- GitHub Actions workflow for building a debug APK.
+- **TV desktop:** menu bar, dock, desktop icons, folders and Launchpad.
+- **Spotlight:** keyboard-driven app and web search.
+- **Vyom Browser:** Chromium-based WebView shell with desktop-site mode, tabs, keyboard shortcuts and desktop pinning.
+- **Developer Kit:** quick access to Claude Code, Codex, VS Code, GitHub Codespaces, GitHub and Termux, plus TV developer setup utilities.
+- **Phone control:** pair a phone on the same local network and use it as a touchpad and keyboard.
+- **Keyboard-first navigation:** desktop-style shortcuts for search, app switching, terminal and home.
+- **Window behaviour:** resizable app activities and optional floating windows on compatible TV firmware.
+- **Performance controls:** options to reduce animation and visual overhead on lower-powered TVs.
+- **TV home integration:** set Vyom as the default home app where the device allows it, with a route back to the original TV home.
 
-These are documented source-level areas, not claims of universal device support. Validate device-dependent behavior on the target hardware.
+The Developer Kit provides cloud development entry points and setup helpers. It does not claim that Android Studio or local desktop-only developer CLIs can run natively on a typical TV. Device-dependent capabilities must be verified on the target hardware.
 
-## Get Vyom
+## Get Vyom for Google TV / Android TV
 
 ### Download a build
 
@@ -98,14 +103,14 @@ For security-sensitive reports, follow [SECURITY.md](SECURITY.md) rather than po
 
 ## Branding and ownership
 
-The logo displayed at the top of this README is the **existing original Vyom logo** stored in the Android project at `Vyom/branding/vyom-logo.svg`. It is reused here without redesign.
+The logo displayed at the top of this README is the **existing original Vyom TV logo**, stored at `Vyom/branding/vyom-logo.svg`. It is reused unchanged; no replacement or redesign has been introduced.
 
 **Created by Putti Shiva Mallaya**
 
 - GitHub: [@puttishiva147](https://github.com/puttishiva147)
 - Project repository: [puttishiva147/Vyom](https://github.com/puttishiva147/Vyom)
 
-Vyom's product identity and technical scope remain distinct.
+Vyom is the TV desktop environment. **Vyom+ is the separate Android mobile launcher and companion app**; the two products have distinct repositories and roles.
 
 ---
 
