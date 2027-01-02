@@ -118,3 +118,18 @@ Vyom's product identity and technical scope remain distinct.
 <sub>Project documentation and source repository for Vyom.</sub>
 
 </div>
+
+---
+
+<div align="center">
+  <a href="https://shiva-technologies-group.vercel.app/"><img src="STG-logo.svg" alt="Official Shiva Technologies Group logo" width="180" /></a>
+  <p><strong>SHIVA TECHNOLOGIES GROUP (STG)</strong></p>
+</div>
+
+
+## Credits
+
+- **Project:** Vyom
+- **Corporate portfolio:** SHIVA TECHNOLOGIES GROUP (STG)
+- **Founder and project creator:** Putti Shiva Mallaya
+- **Official corporate website:** https://shiva-technologies-group.vercel.app/
